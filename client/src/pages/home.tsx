@@ -30,11 +30,18 @@ export default function Home() {
     <div className="min-h-screen bg-[hsl(60,4.8%,96%)]">
       {/* Top Banner */}
       <div className="bg-gradient-to-r from-[hsl(48,100%,50%)] via-[hsl(45,100%,55%)] to-[hsl(48,100%,50%)] text-[hsl(240,10%,18%)] py-4 px-4 text-center font-semibold text-sm md:text-base shadow-sm">
-        <div className="max-w-6xl mx-auto flex items-center justify-center space-x-2">
+        <div className="max-w-6xl mx-auto flex items-center justify-center space-x-2 flex-wrap">
           <span className="text-lg">🚀</span>
           <span>Revolutionieren Sie Ihren Kundenservice mit KI-gestützten Digital Agents</span>
           <span className="hidden md:inline">-</span>
-          <span className="text-[hsl(15,100%,60%)] font-bold">Jetzt kostenlose Demo vereinbaren!</span>
+          <a 
+            href="https://meetings.salesloft.com/simpleshow/lukasdemski" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="text-[hsl(15,100%,60%)] font-bold hover:text-[hsl(15,100%,50%)] transition-colors underline"
+          >
+            Jetzt kostenlose Demo vereinbaren!
+          </a>
         </div>
       </div>
       
