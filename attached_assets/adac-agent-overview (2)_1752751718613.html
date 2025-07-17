@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADAC Service-Berater - Powered by D-ID</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, #2d2d35 0%, #1a1a1f 100%);
+            color: white;
+            padding: 80px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ffcc00 0%, #ff6b35 50%, #ffcc00 100%);
+        }
+        
+        .hero-section h1 {
+            font-size: 56px;
+            font-weight: 300;
+            margin-bottom: 20px;
+            letter-spacing: -1px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .hero-section .subtitle {
+            font-size: 24px;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        
+        .hero-section .subtitle::after {
+            content: ' •';
+            color: #ff6b35;
+            font-weight: bold;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 60px 40px;
+        }
+        
+        .journey-title {
+            background: linear-gradient(135deg, #2d2d35 0%, #ff6b35 60%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 48px;
+            margin-bottom: 60px;
+            font-weight: 300;
+            text-align: center;
+        }
+        
+        .sections {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            margin-bottom: 80px;
+        }
+        
+        @media (max-width: 1024px) {
+            .sections {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+        
+        .section {
+            padding: 40px;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border 0.3s ease;
+            border: 1px solid transparent;
+        }
+        
+        .section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(255, 107, 53, 0.15);
+            border: 1px solid rgba(255, 107, 53, 0.2);
+        }
+        
+        .section h2 {
+            color: #ff6b35;
+            font-size: 36px;
+            font-weight: 300;
+            margin-bottom: 30px;
+        }
+        
+        .section h3 {
+            color: #2d2d35;
+            font-size: 20px;
+            margin: 25px 0 15px 0;
+            font-weight: 600;
+            border-left: 3px solid #ff6b35;
+            padding-left: 15px;
+            transition: padding-left 0.3s ease;
+        }
+        
+        .section:hover h3 {
+            padding-left: 20px;
+        }
+        
+        .section p, .section li {
+            color: #555;
+            line-height: 1.8;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        
+        .section p:first-of-type {
+            font-size: 17px;
+            color: #333;
+        }
+        
+        .section ul {
+            padding-left: 0;
+            margin: 10px 0;
+            list-style: none;
+        }
+        
+        .section li {
+            margin-bottom: 10px;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .section li::before {
+            content: '•';
+            color: #ff6b35;
+            font-weight: bold;
+            font-size: 20px;
+            position: absolute;
+            left: 5px;
+        }
+        
+        .partners {
+            background: white;
+            border-radius: 12px;
+            padding: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 50px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 80px;
+        }
+        
+        .partner-logo {
+            font-size: 32px;
+            font-weight: bold;
+        }
+        
+        .plus {
+            font-size: 36px;
+            color: #ccc;
+            font-weight: 300;
+        }
+        
+        .adac-logo {
+            color: #000;
+            background: #ffcc00;
+            padding: 16px 40px;
+            border-radius: 8px;
+            font-weight: 900;
+            letter-spacing: -1px;
+            font-size: 42px;
+        }
+        
+        .did-logo {
+            background: #2d2d35;
+            padding: 16px 40px;
+            border-radius: 8px;
+            position: relative;
+        }
+        
+        .did-logo::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            right: 15px;
+            width: 8px;
+            height: 8px;
+            background: #ff6b35;
+            border-radius: 50%;
+            box-shadow: -10px 0 0 #ff6b35, -20px 0 0 #ff6b35;
+        }
+        
+        .did-white {
+            color: white;
+            font-size: 42px;
+            font-weight: bold;
+            letter-spacing: -2px;
+        }
+        
+        .did-orange {
+            color: #ff6b35;
+            font-weight: 600;
+        }
+        
+        strong {
+            color: #ff6b35;
+            font-weight: 600;
+        }
+        
+        .agent-section {
+            background: linear-gradient(135deg, #fafafa 0%, #f5f5f5 100%);
+            padding: 80px 40px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .agent-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ffcc00 0%, #ff6b35 50%, #ffcc00 100%);
+        }
+        
+        .agent-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .agent-title {
+            font-size: 42px;
+            background: linear-gradient(135deg, #2d2d35 0%, #ff6b35 60%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            font-weight: 300;
+        }
+        
+        .agent-subtitle {
+            font-size: 20px;
+            color: #666;
+            margin-bottom: 50px;
+            font-weight: 300;
+        }
+        
+        .agent-preview {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .agent-preview:hover {
+            transform: scale(1.02);
+        }
+        
+        .agent-image {
+            width: 100%;
+            max-width: 800px;
+            height: auto;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            background: #2d2d35;
+        }
+        
+        .play-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 107, 53, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .agent-preview:hover .play-overlay {
+            background: #ff6b35;
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+        
+        .play-icon {
+            width: 0;
+            height: 0;
+            border-left: 25px solid white;
+            border-top: 15px solid transparent;
+            border-bottom: 15px solid transparent;
+            margin-left: 5px;
+        }
+        
+        .cta-text {
+            margin-top: 30px;
+            font-size: 18px;
+            color: #2d2d35;
+            font-weight: 500;
+        }
+        
+        .cta-text::before {
+            content: '→ ';
+            color: #ff6b35;
+            font-weight: bold;
+        }
+        
+        .footer {
+            background: #2d2d35;
+            color: white;
+            padding: 40px;
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        .footer a {
+            color: #ff6b35;
+            text-decoration: none;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="hero-section">
+        <h1>ADAC Service-Berater</h1>
+        <p class="subtitle">Ihr digitaler Assistent für alle ADAC-Services - Powered by D-ID</p>
+    </div>
+
+    <div class="container">
+        <h2 class="journey-title">ADAC's Digital Journey</h2>
+        
+        <div class="sections">
+            <div class="section">
+                <h2>1. Problem Statement</h2>
+                
+                <p>Der ADAC erhält täglich <strong>tausende Anfragen</strong> zu Mitgliedschaften, Pannenhilfe und Versicherungen über verschiedene Kanäle.</p>
+                
+                <p>Die <strong>Servicehotlines</strong> sind häufig überlastet, besonders in Stoßzeiten und bei Notfällen, was zu langen Wartezeiten führt.</p>
+                
+                <p>Kunden erwarten <strong>sofortige Hilfe</strong>, insbesondere bei Pannen oder Unfällen - 24 Stunden am Tag, 7 Tage die Woche.</p>
+                
+                <p>Die <strong>Komplexität</strong> der verschiedenen Tarife, Leistungen und Zusatzservices überfordert viele Mitglieder und Interessenten.</p>
+            </div>
+            
+            <div class="section">
+                <h2>2. The Challenge</h2>
+                
+                <h3>Service-Kapazität:</h3>
+                <p>Begrenzte Anzahl von Service-Mitarbeitern bei steigenden Anfragen.</p>
+                
+                <h3>Reaktionszeit:</h3>
+                <p>Bei Notfällen zählt jede Minute - manuelle Prozesse verzögern die Hilfe.</p>
+                
+                <h3>Informationskomplexität:</h3>
+                <p>Über 10 verschiedene Tarife mit jeweils unterschiedlichen Leistungen und Konditionen.</p>
+                
+                <h3>Verfügbarkeit:</h3>
+                <p>Pannen passieren rund um die Uhr - Service muss immer erreichbar sein.</p>
+                
+                <h3>Konsistenz:</h3>
+                <p>Einheitliche, korrekte Beratung über alle Kanäle hinweg sicherstellen.</p>
+            </div>
+            
+            <div class="section">
+                <h2>3. The Solution</h2>
+                
+                <p>Ein <strong>KI-gestützter Digital Agent</strong> powered by D-ID als digitaler Erstansprechpartner.</p>
+                
+                <h3>Warum <span class="did-orange">D-ID</span> Digital Agent:</h3>
+                <ul>
+                    <li><strong>24/7 Verfügbarkeit</strong> ohne Wartezeiten</li>
+                    <li><strong>Sofortige Antworten</strong> auf häufige Fragen</li>
+                    <li><strong>Notfall-Priorisierung</strong> für kritische Situationen</li>
+                    <li><strong>Konsistente Beratung</strong> basierend auf aktuellen Daten</li>
+                    <li><strong>Mehrsprachiger Support</strong> für internationale Mitglieder</li>
+                </ul>
+                
+                <h3>Technologie-Vorteile:</h3>
+                <ul>
+                    <li><strong>Natürliche Konversation</strong> mit empathischem Verständnis</li>
+                    <li><strong>Komplexe Beratung</strong> zu Tarifen und Leistungen</li>
+                    <li><strong>Sichere Datenverarbeitung</strong> gemäß DSGVO</li>
+                    <li><strong>Skalierbarkeit</strong> für Millionen von Mitgliedern</li>
+                    <li><strong>Multimodale Interaktion</strong> mit Avatar-Technologie</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="partners">
+            <div class="partner-logo adac-logo">ADAC</div>
+            <span class="plus">+</span>
+            <div class="partner-logo did-logo">
+                <span class="did-white">D-iD</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="agent-section">
+        <div class="agent-container">
+            <h2 class="agent-title">Erleben Sie den ADAC Service-Berater</h2>
+            <p class="agent-subtitle">Klicken Sie auf das Bild, um mit unserem digitalen Assistenten zu sprechen</p>
+            
+            <a href="https://studio.d-id.com/agents/share?id=v2_agt_BhNhLfJH&utm_source=copy&key=WVhWMGFEQjhOamMyTWpkaE4ySTFNekpqTlRsbFpqQm1aREUyWXpnd09ucE9TamM1VjJnM09WTnhPWFpDVUd4YVYyMTJhdz09" target="_blank" class="agent-preview">
+                <!-- 
+                ===== WICHTIG: BITTE AVATAR-BILD HIER EINFÜGEN =====
+                Ersetzen Sie diesen Platzhalter mit dem echten Bild:
+                <img src="pfad-zum-avatar-bild.jpg" alt="ADAC Service-Berater Avatar" class="agent-image">
+                ================================================== 
+                -->
+                <div class="agent-image" style="width: 800px; height: 450px; background: linear-gradient(135deg, #2d2d35 0%, #1a1a1f 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; text-align: center; padding: 40px;">
+                    <div>
+                        <p style="margin-bottom: 20px; font-size: 48px;">👤</p>
+                        <p style="font-weight: 600; color: #ff6b35;">ADAC Service-Berater</p>
+                        <p style="font-size: 14px; opacity: 0.7; margin-top: 10px;">[ Bitte Avatar-Bild hier einfügen ]</p>
+                    </div>
+                </div>
+                <div class="play-overlay">
+                    <div class="play-icon"></div>
+                </div>
+            </a>
+            
+            <p class="cta-text">Starten Sie jetzt Ihre persönliche Beratung</p>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>© 2025 ADAC e.V. | Powered by <a href="https://www.d-id.com" target="_blank">D-ID</a> Technology</p>
+    </div>
+</body>
+</html>
