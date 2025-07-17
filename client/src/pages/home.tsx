@@ -4,8 +4,18 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-[hsl(60,4.8%,96%)]">
+      {/* Top Banner */}
+      <div className="bg-gradient-to-r from-[hsl(48,100%,50%)] via-[hsl(45,100%,55%)] to-[hsl(48,100%,50%)] text-[hsl(240,10%,18%)] py-4 px-4 text-center font-semibold text-sm md:text-base shadow-sm">
+        <div className="max-w-6xl mx-auto flex items-center justify-center space-x-2">
+          <span className="text-lg">🚀</span>
+          <span>Revolutionieren Sie Ihren Kundenservice mit KI-gestützten Digital Agents</span>
+          <span className="hidden md:inline">-</span>
+          <span className="text-[hsl(15,100%,60%)] font-bold">Jetzt kostenlose Demo vereinbaren!</span>
+        </div>
+      </div>
+      
       {/* Hero Section */}
-      <div className="hero-gradient text-white py-20 px-10 text-center relative overflow-hidden">
+      <div className="hero-gradient text-white py-24 px-10 text-center relative overflow-hidden">
         <div className="relative z-10">
           <h1 className="text-6xl font-light mb-5 tracking-tight drop-shadow-lg">
             ADAC Service-Berater
@@ -20,7 +30,7 @@ export default function Home() {
 
       {/* Main Content Container */}
       <div className="max-w-7xl mx-auto py-16 px-10">
-        <h2 className="text-5xl gradient-text font-light text-center mb-16">
+        <h2 className="text-3xl md:text-4xl lg:text-5xl gradient-text font-light text-center mb-16 px-4 leading-tight">
           ADAC's Digital Journey
         </h2>
         
