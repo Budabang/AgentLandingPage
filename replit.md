@@ -12,6 +12,7 @@ This is a modern web application that serves as a Landing Page Builder for creat
 ✓ **Dashboard Interface**: Created management interface for creating and managing landing pages
 ✓ **API System**: Full CRUD operations for landing page management
 ✓ **Template Engine**: Dynamic content generation based on customer data
+✓ **Default Route Change**: Dashboard is now the default route (/) instead of home page
 
 ## User Preferences
 
