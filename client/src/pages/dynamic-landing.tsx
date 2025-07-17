@@ -286,17 +286,14 @@ export default function DynamicLanding() {
         
         {/* Partner Section */}
         <div className="bg-white rounded-xl p-16 flex items-center justify-center gap-12 shadow-lg mb-20">
-          <div className="flex items-center">
+          <div className="flex items-center justify-center">
             {landingPage.logoUrl && (
               <img 
                 src={landingPage.logoUrl} 
                 alt={`${landingPage.companyName} Logo`}
-                className="h-12 w-auto object-contain mr-4"
+                className="h-16 w-auto object-contain"
               />
             )}
-            <div className="text-[hsl(240,10%,18%)] px-6 py-4 font-black text-4xl tracking-tight">
-              {landingPage.companyName}
-            </div>
           </div>
           <span className="text-4xl text-gray-300 font-light">+</span>
           <div className="bg-[hsl(240,10%,18%)] text-white px-10 py-4 rounded-lg relative">
