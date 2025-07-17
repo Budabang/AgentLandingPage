@@ -1,0 +1,270 @@
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { insertLandingPageSchema, type LandingPage, type InsertLandingPage } from '@shared/schema';
+import { apiRequest } from '@/lib/queryClient';
+import { Trash2, Edit, Plus, ExternalLink } from 'lucide-react';
+
+export default function Dashboard() {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [isCreating, setIsCreating] = useState(false);
+  const [editingPage, setEditingPage] = useState<LandingPage | null>(null);
+
+  const { data: landingPages, isLoading } = useQuery<LandingPage[]>({
+    queryKey: ['/api/landing-pages'],
+  });
+
+  const form = useForm<InsertLandingPage>({
+    resolver: zodResolver(insertLandingPageSchema),
+    defaultValues: {
+      slug: '',
+      companyName: '',
+      logoUrl: '',
+      agentId: '',
+      clientKey: '',
+      meetingLink: '',
+    },
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (data: InsertLandingPage) => {
+      return await apiRequest('/api/landing-pages', {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: { 'Content-Type': 'application/json' },
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/landing-pages'] });
+      toast({
+        title: "Erfolg",
+        description: "Landing Page wurde erfolgreich erstellt!",
+      });
+      setIsCreating(false);
+      form.reset();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Fehler",
+        description: error.message || "Fehler beim Erstellen der Landing Page",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return await apiRequest(`/api/landing-pages/${id}`, {
+        method: 'DELETE',
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/landing-pages'] });
+      toast({
+        title: "Erfolg",
+        description: "Landing Page wurde gelöscht!",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Fehler",
+        description: error.message || "Fehler beim Löschen der Landing Page",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onSubmit = (data: InsertLandingPage) => {
+    createMutation.mutate(data);
+  };
+
+  const handleDelete = (id: number) => {
+    if (confirm('Sind Sie sicher, dass Sie diese Landing Page löschen möchten?')) {
+      deleteMutation.mutate(id);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[hsl(60,4.8%,96%)] py-8 px-4">
+      <div className="max-w-7xl mx-auto">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-4xl font-bold gradient-text">Landing Page Builder</h1>
+            <p className="text-gray-600 mt-2">Erstellen und verwalten Sie dynamische Landing Pages mit D-ID Agenten</p>
+          </div>
+          <Button 
+            onClick={() => setIsCreating(true)}
+            className="bg-[hsl(15,100%,60%)] hover:bg-[hsl(15,100%,55%)]"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Neue Landing Page
+          </Button>
+        </div>
+
+        {/* Create/Edit Form */}
+        {isCreating && (
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle>Neue Landing Page erstellen</CardTitle>
+              <CardDescription>
+                Füllen Sie alle Felder aus, um eine neue Landing Page für Ihren Kunden zu erstellen.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <Label htmlFor="slug">URL-Slug *</Label>
+                    <Input
+                      id="slug"
+                      placeholder="z.B. mein-unternehmen"
+                      {...form.register('slug')}
+                    />
+                    <p className="text-sm text-gray-500 mt-1">
+                      Wird verwendet für: /page/ihr-slug
+                    </p>
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="companyName">Firmenname *</Label>
+                    <Input
+                      id="companyName"
+                      placeholder="z.B. Mein Unternehmen GmbH"
+                      {...form.register('companyName')}
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="logoUrl">Logo URL</Label>
+                    <Input
+                      id="logoUrl"
+                      placeholder="https://example.com/logo.png"
+                      {...form.register('logoUrl')}
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="agentId">D-ID Agent ID *</Label>
+                    <Input
+                      id="agentId"
+                      placeholder="v2_agt_..."
+                      {...form.register('agentId')}
+                    />
+                  </div>
+                  
+                  <div className="md:col-span-2">
+                    <Label htmlFor="clientKey">D-ID Client Key *</Label>
+                    <Textarea
+                      id="clientKey"
+                      placeholder="YXV0aDB8..."
+                      className="font-mono text-sm"
+                      {...form.register('clientKey')}
+                    />
+                  </div>
+                  
+                  <div className="md:col-span-2">
+                    <Label htmlFor="meetingLink">Meeting Link *</Label>
+                    <Input
+                      id="meetingLink"
+                      placeholder="https://meetings.salesloft.com/..."
+                      {...form.register('meetingLink')}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex gap-4">
+                  <Button 
+                    type="submit" 
+                    disabled={createMutation.isPending}
+                    className="bg-[hsl(15,100%,60%)] hover:bg-[hsl(15,100%,55%)]"
+                  >
+                    {createMutation.isPending ? 'Erstelle...' : 'Landing Page erstellen'}
+                  </Button>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={() => setIsCreating(false)}
+                  >
+                    Abbrechen
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Landing Pages List */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {isLoading ? (
+            <Card className="p-8 text-center">
+              <p>Lade Landing Pages...</p>
+            </Card>
+          ) : landingPages?.length === 0 ? (
+            <Card className="p-8 text-center md:col-span-2 lg:col-span-3">
+              <p className="text-gray-600">Noch keine Landing Pages erstellt.</p>
+              <p className="text-sm text-gray-500 mt-2">Klicken Sie auf "Neue Landing Page" um zu beginnen.</p>
+            </Card>
+          ) : (
+            landingPages?.map((page) => (
+              <Card key={page.id} className="card-hover">
+                <CardHeader>
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <CardTitle className="text-lg">{page.companyName}</CardTitle>
+                      <CardDescription>/{page.slug}</CardDescription>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        asChild
+                      >
+                        <a href={`/page/${page.slug}`} target="_blank" rel="noopener noreferrer">
+                          <ExternalLink className="w-4 h-4" />
+                        </a>
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleDelete(page.id)}
+                        disabled={deleteMutation.isPending}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2 text-sm">
+                    <div>
+                      <span className="font-medium">Agent ID:</span>
+                      <p className="text-gray-600 font-mono text-xs">{page.agentId}</p>
+                    </div>
+                    <div>
+                      <span className="font-medium">Meeting:</span>
+                      <p className="text-gray-600 text-xs truncate">{page.meetingLink}</p>
+                    </div>
+                    <div>
+                      <span className="font-medium">Erstellt:</span>
+                      <p className="text-gray-600 text-xs">
+                        {new Date(page.createdAt!).toLocaleDateString('de-DE')}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

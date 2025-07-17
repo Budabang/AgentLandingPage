@@ -47,12 +47,20 @@ export default function Home() {
       
       {/* Hero Section */}
       <div className="hero-gradient text-white py-24 px-10 text-center relative overflow-hidden">
+        <div className="absolute top-4 right-4">
+          <a 
+            href="/dashboard" 
+            className="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg transition-colors backdrop-blur-sm border border-white/20"
+          >
+            Dashboard
+          </a>
+        </div>
         <div className="relative z-10">
           <h1 className="text-6xl font-light mb-5 tracking-tight drop-shadow-lg">
-            ADAC Service-Berater
+            Landing Page Builder
           </h1>
           <p className="text-2xl opacity-90 font-light">
-            Ihr digitaler Assistent für alle ADAC-Services - Powered by D-ID
+            Erstellen Sie dynamische Landing Pages mit D-ID Agenten für jeden Kunden
             <span className="text-[hsl(15,100%,60%)] font-bold"> •</span>
           </p>
         </div>
@@ -62,136 +70,130 @@ export default function Home() {
       {/* Main Content Container */}
       <div className="max-w-7xl mx-auto py-16 px-10">
         <h2 className="text-3xl md:text-4xl lg:text-5xl gradient-text font-light text-center mb-16 px-4 leading-tight">
-          ADAC's Digital Journey
+          Wie funktioniert der Landing Page Builder?
         </h2>
         
         {/* Three Column Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 mb-20">
-          {/* Problem Statement */}
+          {/* Step 1 */}
           <Card className="card-hover bg-white p-10 rounded-xl shadow-lg border border-transparent">
             <h2 className="text-[hsl(15,100%,60%)] text-4xl font-light mb-8">
-              1. Problem Statement
+              1. Kundendaten eingeben
             </h2>
             
             <p className="text-gray-700 leading-relaxed mb-4 text-lg">
-              Der ADAC erhält täglich <strong className="text-[hsl(15,100%,60%)]">tausende Anfragen</strong> zu 
-              Mitgliedschaften, Pannenhilfe und Versicherungen über verschiedene Kanäle.
+              Geben Sie einfach die <strong className="text-[hsl(15,100%,60%)]">Firmeninformationen</strong> 
+              Ihres Kunden in das Dashboard ein.
             </p>
             
             <p className="text-gray-600 leading-relaxed mb-4">
-              Die <strong className="text-[hsl(15,100%,60%)]">Servicehotlines</strong> sind häufig überlastet, 
-              besonders in Stoßzeiten und bei Notfällen, was zu langen Wartezeiten führt.
+              <strong className="text-[hsl(15,100%,60%)]">Firmenname</strong>, Logo-URL und 
+              den gewünschten URL-Slug für die personalisierte Landing Page.
             </p>
             
             <p className="text-gray-600 leading-relaxed mb-4">
-              Kunden erwarten <strong className="text-[hsl(15,100%,60%)]">sofortige Hilfe</strong>, 
-              insbesondere bei Pannen oder Unfällen - 24 Stunden am Tag, 7 Tage die Woche.
+              <strong className="text-[hsl(15,100%,60%)]">D-ID Agent Credentials</strong> 
+              (Agent ID und Client Key) für die KI-Integration.
             </p>
             
             <p className="text-gray-600 leading-relaxed">
-              Die <strong className="text-[hsl(15,100%,60%)]">Komplexität</strong> der verschiedenen Tarife, 
-              Leistungen und Zusatzservices überfordert viele Mitglieder und Interessenten.
+              <strong className="text-[hsl(15,100%,60%)]">Meeting Link</strong> 
+              für Terminbuchungen direkt in der Landing Page.
             </p>
           </Card>
           
-          {/* The Challenge */}
+          {/* Step 2 */}
           <Card className="card-hover bg-white p-10 rounded-xl shadow-lg border border-transparent">
             <h2 className="text-[hsl(15,100%,60%)] text-4xl font-light mb-8">
-              2. The Challenge
+              2. Landing Page erstellen
             </h2>
             
             <div className="space-y-6">
               <div>
                 <h3 className="text-[hsl(240,10%,18%)] text-xl font-semibold mb-3 border-l-4 border-[hsl(15,100%,60%)] pl-4 transition-all duration-300">
-                  Service-Kapazität:
+                  Automatische Generierung:
                 </h3>
                 <p className="text-gray-600 leading-relaxed">
-                  Begrenzte Anzahl von Service-Mitarbeitern bei steigenden Anfragen.
+                  Das System erstellt automatisch eine personalisierte Landing Page mit allen Kundendaten.
                 </p>
               </div>
               
               <div>
                 <h3 className="text-[hsl(240,10%,18%)] text-xl font-semibold mb-3 border-l-4 border-[hsl(15,100%,60%)] pl-4 transition-all duration-300">
-                  Reaktionszeit:
+                  D-ID Integration:
                 </h3>
                 <p className="text-gray-600 leading-relaxed">
-                  Bei Notfällen zählt jede Minute - manuelle Prozesse verzögern die Hilfe.
+                  Der KI-Agent wird automatisch mit den Kundendaten konfiguriert und eingebettet.
                 </p>
               </div>
               
               <div>
                 <h3 className="text-[hsl(240,10%,18%)] text-xl font-semibold mb-3 border-l-4 border-[hsl(15,100%,60%)] pl-4 transition-all duration-300">
-                  Informationskomplexität:
+                  Branded Design:
                 </h3>
                 <p className="text-gray-600 leading-relaxed">
-                  Über 10 verschiedene Tarife mit jeweils unterschiedlichen Leistungen und Konditionen.
+                  Logo, Firmenname und Branding werden nahtlos in das professionelle Design integriert.
                 </p>
               </div>
               
               <div>
                 <h3 className="text-[hsl(240,10%,18%)] text-xl font-semibold mb-3 border-l-4 border-[hsl(15,100%,60%)] pl-4 transition-all duration-300">
-                  Verfügbarkeit:
+                  Call-to-Action:
                 </h3>
                 <p className="text-gray-600 leading-relaxed">
-                  Pannen passieren rund um die Uhr - Service muss immer erreichbar sein.
+                  Meeting-Links werden automatisch in Banner und CTA-Bereiche eingebunden.
                 </p>
               </div>
               
               <div>
                 <h3 className="text-[hsl(240,10%,18%)] text-xl font-semibold mb-3 border-l-4 border-[hsl(15,100%,60%)] pl-4 transition-all duration-300">
-                  Konsistenz:
+                  Sofort verfügbar:
                 </h3>
                 <p className="text-gray-600 leading-relaxed">
-                  Einheitliche, korrekte Beratung über alle Kanäle hinweg sicherstellen.
+                  Die Landing Page ist sofort unter /page/ihr-slug erreichbar und einsatzbereit.
                 </p>
               </div>
             </div>
           </Card>
           
-          {/* The Solution */}
+          {/* Step 3 */}
           <Card className="card-hover bg-white p-10 rounded-xl shadow-lg border border-transparent">
             <h2 className="text-[hsl(15,100%,60%)] text-4xl font-light mb-8">
-              3. The Solution
+              3. Kunden überzeugen
             </h2>
             
             <p className="text-gray-700 leading-relaxed mb-6 text-lg">
-              Ein <strong className="text-[hsl(15,100%,60%)]">KI-gestützter Digital Agent</strong> powered by D-ID 
-              als digitaler Erstansprechpartner.
+              Jede <strong className="text-[hsl(15,100%,60%)]">Landing Page</strong> zeigt automatisch 
+              die Vorteile eines D-ID Agenten für das jeweilige Unternehmen.
             </p>
             
             <div className="mb-6">
               <h3 className="text-[hsl(240,10%,18%)] text-xl font-semibold mb-4 border-l-4 border-[hsl(15,100%,60%)] pl-4">
-                Warum <span className="text-[hsl(15,100%,60%)]">D-ID</span> Digital Agent:
+                Automatisch personalisierte Inhalte:
               </h3>
               <ul className="space-y-2">
                 <li className="flex items-start">
                   <span className="text-[hsl(15,100%,60%)] font-bold text-xl mr-3 mt-1">•</span>
                   <span className="text-gray-600">
-                    <strong className="text-[hsl(15,100%,60%)]">24/7 Verfügbarkeit</strong> ohne Wartezeiten
+                    <strong className="text-[hsl(15,100%,60%)]">Firmenspezifische Headlines</strong> mit Kundenbranding
                   </span>
                 </li>
                 <li className="flex items-start">
                   <span className="text-[hsl(15,100%,60%)] font-bold text-xl mr-3 mt-1">•</span>
                   <span className="text-gray-600">
-                    <strong className="text-[hsl(15,100%,60%)]">Sofortige Antworten</strong> auf häufige Fragen
+                    <strong className="text-[hsl(15,100%,60%)]">Integrierter Live-Agent</strong> direkt auf der Seite
                   </span>
                 </li>
                 <li className="flex items-start">
                   <span className="text-[hsl(15,100%,60%)] font-bold text-xl mr-3 mt-1">•</span>
                   <span className="text-gray-600">
-                    <strong className="text-[hsl(15,100%,60%)]">Notfall-Priorisierung</strong> für kritische Situationen
+                    <strong className="text-[hsl(15,100%,60%)]">Terminbuchung</strong> im Banner und CTA-Bereich
                   </span>
                 </li>
                 <li className="flex items-start">
                   <span className="text-[hsl(15,100%,60%)] font-bold text-xl mr-3 mt-1">•</span>
                   <span className="text-gray-600">
-                    <strong className="text-[hsl(15,100%,60%)]">Konsistente Beratung</strong> basierend auf aktuellen Daten
-                  </span>
-                </li>
-                <li className="flex items-start">
-                  <span className="text-[hsl(15,100%,60%)] font-bold text-xl mr-3 mt-1">•</span>
-                  <span className="text-gray-600">
-                    <strong className="text-[hsl(15,100%,60%)]">Mehrsprachiger Support</strong> für internationale Mitglieder
+                    <strong className="text-[hsl(15,100%,60%)]">Professionelles Design</strong> mit ADAC x D-ID Branding
                   </span>
                 </li>
               </ul>
@@ -199,31 +201,31 @@ export default function Home() {
             
             <div>
               <h3 className="text-[hsl(240,10%,18%)] text-xl font-semibold mb-4 border-l-4 border-[hsl(15,100%,60%)] pl-4">
-                Technologie-Vorteile:
+                Sofort einsatzbereit:
               </h3>
               <ul className="space-y-2">
                 <li className="flex items-start">
                   <span className="text-[hsl(15,100%,60%)] font-bold text-xl mr-3 mt-1">•</span>
                   <span className="text-gray-600">
-                    <strong className="text-[hsl(15,100%,60%)]">Natürliche Konversation</strong> mit empathischem Verständnis
+                    <strong className="text-[hsl(15,100%,60%)]">Responsive Design</strong> für alle Geräte optimiert
                   </span>
                 </li>
                 <li className="flex items-start">
                   <span className="text-[hsl(15,100%,60%)] font-bold text-xl mr-3 mt-1">•</span>
                   <span className="text-gray-600">
-                    <strong className="text-[hsl(15,100%,60%)]">Komplexe Beratung</strong> zu Tarifen und Leistungen
+                    <strong className="text-[hsl(15,100%,60%)]">Schnelle Ladezeiten</strong> und SEO-optimiert
                   </span>
                 </li>
                 <li className="flex items-start">
                   <span className="text-[hsl(15,100%,60%)] font-bold text-xl mr-3 mt-1">•</span>
                   <span className="text-gray-600">
-                    <strong className="text-[hsl(15,100%,60%)]">Sichere Datenverarbeitung</strong> gemäß DSGVO
+                    <strong className="text-[hsl(15,100%,60%)]">Eindeutige URL</strong> für jeden Kunden
                   </span>
                 </li>
                 <li className="flex items-start">
                   <span className="text-[hsl(15,100%,60%)] font-bold text-xl mr-3 mt-1">•</span>
                   <span className="text-gray-600">
-                    <strong className="text-[hsl(15,100%,60%)]">Skalierbarkeit</strong> für Millionen von Mitgliedern
+                    <strong className="text-[hsl(15,100%,60%)]">Verwaltung</strong> über zentrales Dashboard
                   </span>
                 </li>
               </ul>

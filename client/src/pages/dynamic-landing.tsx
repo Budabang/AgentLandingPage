@@ -1,0 +1,399 @@
+import { useEffect } from 'react';
+import { useParams } from 'wouter';
+import { useQuery } from '@tanstack/react-query';
+import { Card } from '@/components/ui/card';
+import { type LandingPage } from '@shared/schema';
+
+export default function DynamicLanding() {
+  const { slug } = useParams<{ slug: string }>();
+
+  const { data: landingPage, isLoading, error } = useQuery<LandingPage>({
+    queryKey: ['/api/landing-pages', slug],
+    queryFn: async () => {
+      const response = await fetch(`/api/landing-pages/${slug}`);
+      if (!response.ok) {
+        throw new Error('Landing page not found');
+      }
+      return response.json();
+    },
+  });
+
+  useEffect(() => {
+    if (!landingPage) return;
+
+    // D-ID Agent Script Integration
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.src = 'https://agent.d-id.com/v2/index.js';
+    script.setAttribute('data-mode', 'fabio');
+    script.setAttribute('data-client-key', landingPage.clientKey);
+    script.setAttribute('data-agent-id', landingPage.agentId);
+    script.setAttribute('data-name', 'did-agent');
+    script.setAttribute('data-monitor', 'true');
+    script.setAttribute('data-orientation', 'horizontal');
+    script.setAttribute('data-position', 'right');
+    
+    document.head.appendChild(script);
+    
+    return () => {
+      // Cleanup on unmount
+      const existingScript = document.querySelector('script[src="https://agent.d-id.com/v2/index.js"]');
+      if (existingScript) {
+        document.head.removeChild(existingScript);
+      }
+    };
+  }, [landingPage]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[hsl(60,4.8%,96%)] flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-pulse mb-4">
+            <div className="w-16 h-16 bg-[hsl(15,100%,60%)] rounded-full mx-auto mb-4 flex items-center justify-center">
+              <span className="text-white text-2xl">🚀</span>
+            </div>
+          </div>
+          <p className="text-gray-600 text-lg">Landing Page wird geladen...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !landingPage) {
+    return (
+      <div className="min-h-screen bg-[hsl(60,4.8%,96%)] flex items-center justify-center">
+        <Card className="p-8 text-center max-w-md">
+          <div className="w-16 h-16 bg-red-100 rounded-full mx-auto mb-4 flex items-center justify-center">
+            <span className="text-red-500 text-2xl">❌</span>
+          </div>
+          <h1 className="text-2xl font-bold text-gray-800 mb-2">Seite nicht gefunden</h1>
+          <p className="text-gray-600 mb-4">Die angeforderte Landing Page existiert nicht.</p>
+          <a 
+            href="/" 
+            className="inline-block bg-[hsl(15,100%,60%)] hover:bg-[hsl(15,100%,55%)] text-white px-6 py-2 rounded-lg transition-colors"
+          >
+            Zur Startseite
+          </a>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[hsl(60,4.8%,96%)]">
+      {/* Top Banner */}
+      <div className="bg-gradient-to-r from-[hsl(48,100%,50%)] via-[hsl(45,100%,55%)] to-[hsl(48,100%,50%)] text-[hsl(240,10%,18%)] py-4 px-4 text-center font-semibold text-sm md:text-base shadow-sm">
+        <div className="max-w-6xl mx-auto flex items-center justify-center space-x-2 flex-wrap">
+          <span className="text-lg">🚀</span>
+          <span>Revolutionieren Sie Ihren Kundenservice mit KI-gestützten Digital Agents</span>
+          <span className="hidden md:inline">-</span>
+          <a 
+            href={landingPage.meetingLink} 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="text-[hsl(15,100%,60%)] font-bold hover:text-[hsl(15,100%,50%)] transition-colors underline"
+          >
+            Jetzt kostenlose Demo vereinbaren!
+          </a>
+        </div>
+      </div>
+      
+      {/* Hero Section */}
+      <div className="hero-gradient text-white py-24 px-10 text-center relative overflow-hidden">
+        <div className="relative z-10">
+          <h1 className="text-6xl font-light mb-5 tracking-tight drop-shadow-lg">
+            {landingPage.companyName} Service-Berater
+          </h1>
+          <p className="text-2xl opacity-90 font-light">
+            Ihr digitaler Assistent für alle {landingPage.companyName}-Services - Powered by D-ID
+            <span className="text-[hsl(15,100%,60%)] font-bold"> •</span>
+          </p>
+        </div>
+        <div className="absolute bottom-0 left-0 right-0 h-1 border-gradient"></div>
+      </div>
+
+      {/* Main Content Container */}
+      <div className="max-w-7xl mx-auto py-16 px-10">
+        <h2 className="text-3xl md:text-4xl lg:text-5xl gradient-text font-light text-center mb-16 px-4 leading-tight">
+          {landingPage.companyName}'s Digital Journey
+        </h2>
+        
+        {/* Three Column Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 mb-20">
+          {/* Problem Statement */}
+          <Card className="card-hover bg-white p-10 rounded-xl shadow-lg border border-transparent">
+            <h2 className="text-[hsl(15,100%,60%)] text-4xl font-light mb-8">
+              1. Problem Statement
+            </h2>
+            
+            <p className="text-gray-700 leading-relaxed mb-4 text-lg">
+              {landingPage.companyName} erhält täglich <strong className="text-[hsl(15,100%,60%)]">tausende Anfragen</strong> zu 
+              Services, Support und Beratung über verschiedene Kanäle.
+            </p>
+            
+            <p className="text-gray-600 leading-relaxed mb-4">
+              Die <strong className="text-[hsl(15,100%,60%)]">Servicehotlines</strong> sind häufig überlastet, 
+              besonders in Stoßzeiten, was zu langen Wartezeiten führt.
+            </p>
+            
+            <p className="text-gray-600 leading-relaxed mb-4">
+              Kunden erwarten <strong className="text-[hsl(15,100%,60%)]">sofortige Hilfe</strong>, 
+              insbesondere bei dringenden Anfragen - 24 Stunden am Tag, 7 Tage die Woche.
+            </p>
+            
+            <p className="text-gray-600 leading-relaxed">
+              Die <strong className="text-[hsl(15,100%,60%)]">Komplexität</strong> der verschiedenen Services 
+              und Leistungen überfordert viele Kunden und Interessenten.
+            </p>
+          </Card>
+          
+          {/* The Challenge */}
+          <Card className="card-hover bg-white p-10 rounded-xl shadow-lg border border-transparent">
+            <h2 className="text-[hsl(15,100%,60%)] text-4xl font-light mb-8">
+              2. The Challenge
+            </h2>
+            
+            <div className="space-y-6">
+              <div>
+                <h3 className="text-[hsl(240,10%,18%)] text-xl font-semibold mb-3 border-l-4 border-[hsl(15,100%,60%)] pl-4 transition-all duration-300">
+                  Service-Kapazität:
+                </h3>
+                <p className="text-gray-600 leading-relaxed">
+                  Begrenzte Anzahl von Service-Mitarbeitern bei steigenden Anfragen.
+                </p>
+              </div>
+              
+              <div>
+                <h3 className="text-[hsl(240,10%,18%)] text-xl font-semibold mb-3 border-l-4 border-[hsl(15,100%,60%)] pl-4 transition-all duration-300">
+                  Reaktionszeit:
+                </h3>
+                <p className="text-gray-600 leading-relaxed">
+                  Bei dringenden Anfragen zählt jede Minute - manuelle Prozesse verzögern die Hilfe.
+                </p>
+              </div>
+              
+              <div>
+                <h3 className="text-[hsl(240,10%,18%)] text-xl font-semibold mb-3 border-l-4 border-[hsl(15,100%,60%)] pl-4 transition-all duration-300">
+                  Informationskomplexität:
+                </h3>
+                <p className="text-gray-600 leading-relaxed">
+                  Verschiedene Services mit jeweils unterschiedlichen Leistungen und Konditionen.
+                </p>
+              </div>
+              
+              <div>
+                <h3 className="text-[hsl(240,10%,18%)] text-xl font-semibold mb-3 border-l-4 border-[hsl(15,100%,60%)] pl-4 transition-all duration-300">
+                  Verfügbarkeit:
+                </h3>
+                <p className="text-gray-600 leading-relaxed">
+                  Anfragen kommen rund um die Uhr - Service muss immer erreichbar sein.
+                </p>
+              </div>
+              
+              <div>
+                <h3 className="text-[hsl(240,10%,18%)] text-xl font-semibold mb-3 border-l-4 border-[hsl(15,100%,60%)] pl-4 transition-all duration-300">
+                  Konsistenz:
+                </h3>
+                <p className="text-gray-600 leading-relaxed">
+                  Einheitliche, korrekte Beratung über alle Kanäle hinweg sicherstellen.
+                </p>
+              </div>
+            </div>
+          </Card>
+          
+          {/* The Solution */}
+          <Card className="card-hover bg-white p-10 rounded-xl shadow-lg border border-transparent">
+            <h2 className="text-[hsl(15,100%,60%)] text-4xl font-light mb-8">
+              3. The Solution
+            </h2>
+            
+            <p className="text-gray-700 leading-relaxed mb-6 text-lg">
+              Ein <strong className="text-[hsl(15,100%,60%)]">KI-gestützter Digital Agent</strong> powered by D-ID 
+              als digitaler Erstansprechpartner für {landingPage.companyName}.
+            </p>
+            
+            <div className="mb-6">
+              <h3 className="text-[hsl(240,10%,18%)] text-xl font-semibold mb-4 border-l-4 border-[hsl(15,100%,60%)] pl-4">
+                Warum <span className="text-[hsl(15,100%,60%)]">D-ID</span> Digital Agent:
+              </h3>
+              <ul className="space-y-2">
+                <li className="flex items-start">
+                  <span className="text-[hsl(15,100%,60%)] font-bold text-xl mr-3 mt-1">•</span>
+                  <span className="text-gray-600">
+                    <strong className="text-[hsl(15,100%,60%)]">24/7 Verfügbarkeit</strong> ohne Wartezeiten
+                  </span>
+                </li>
+                <li className="flex items-start">
+                  <span className="text-[hsl(15,100%,60%)] font-bold text-xl mr-3 mt-1">•</span>
+                  <span className="text-gray-600">
+                    <strong className="text-[hsl(15,100%,60%)]">Sofortige Antworten</strong> auf häufige Fragen
+                  </span>
+                </li>
+                <li className="flex items-start">
+                  <span className="text-[hsl(15,100%,60%)] font-bold text-xl mr-3 mt-1">•</span>
+                  <span className="text-gray-600">
+                    <strong className="text-[hsl(15,100%,60%)]">Prioritäre Behandlung</strong> für kritische Situationen
+                  </span>
+                </li>
+                <li className="flex items-start">
+                  <span className="text-[hsl(15,100%,60%)] font-bold text-xl mr-3 mt-1">•</span>
+                  <span className="text-gray-600">
+                    <strong className="text-[hsl(15,100%,60%)]">Konsistente Beratung</strong> basierend auf aktuellen Daten
+                  </span>
+                </li>
+                <li className="flex items-start">
+                  <span className="text-[hsl(15,100%,60%)] font-bold text-xl mr-3 mt-1">•</span>
+                  <span className="text-gray-600">
+                    <strong className="text-[hsl(15,100%,60%)]">Mehrsprachiger Support</strong> für internationale Kunden
+                  </span>
+                </li>
+              </ul>
+            </div>
+            
+            <div>
+              <h3 className="text-[hsl(240,10%,18%)] text-xl font-semibold mb-4 border-l-4 border-[hsl(15,100%,60%)] pl-4">
+                Technologie-Vorteile:
+              </h3>
+              <ul className="space-y-2">
+                <li className="flex items-start">
+                  <span className="text-[hsl(15,100%,60%)] font-bold text-xl mr-3 mt-1">•</span>
+                  <span className="text-gray-600">
+                    <strong className="text-[hsl(15,100%,60%)]">Natürliche Konversation</strong> mit empathischem Verständnis
+                  </span>
+                </li>
+                <li className="flex items-start">
+                  <span className="text-[hsl(15,100%,60%)] font-bold text-xl mr-3 mt-1">•</span>
+                  <span className="text-gray-600">
+                    <strong className="text-[hsl(15,100%,60%)]">Komplexe Beratung</strong> zu Services und Leistungen
+                  </span>
+                </li>
+                <li className="flex items-start">
+                  <span className="text-[hsl(15,100%,60%)] font-bold text-xl mr-3 mt-1">•</span>
+                  <span className="text-gray-600">
+                    <strong className="text-[hsl(15,100%,60%)]">Sichere Datenverarbeitung</strong> gemäß DSGVO
+                  </span>
+                </li>
+                <li className="flex items-start">
+                  <span className="text-[hsl(15,100%,60%)] font-bold text-xl mr-3 mt-1">•</span>
+                  <span className="text-gray-600">
+                    <strong className="text-[hsl(15,100%,60%)]">Skalierbarkeit</strong> für alle Kunden
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </Card>
+        </div>
+        
+        {/* Partner Section */}
+        <div className="bg-white rounded-xl p-16 flex items-center justify-center gap-12 shadow-lg mb-20">
+          <div className="flex items-center">
+            {landingPage.logoUrl && (
+              <img 
+                src={landingPage.logoUrl} 
+                alt={`${landingPage.companyName} Logo`}
+                className="h-12 w-auto object-contain mr-4"
+              />
+            )}
+            <div className="text-[hsl(240,10%,18%)] px-6 py-4 font-black text-4xl tracking-tight">
+              {landingPage.companyName}
+            </div>
+          </div>
+          <span className="text-4xl text-gray-300 font-light">+</span>
+          <div className="bg-[hsl(240,10%,18%)] text-white px-10 py-4 rounded-lg relative">
+            <span className="text-4xl font-bold tracking-tight">D-iD</span>
+            <div className="absolute -top-2 right-4 flex space-x-2">
+              <div className="w-2 h-2 bg-[hsl(15,100%,60%)] rounded-full"></div>
+              <div className="w-2 h-2 bg-[hsl(15,100%,60%)] rounded-full"></div>
+              <div className="w-2 h-2 bg-[hsl(15,100%,60%)] rounded-full"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      {/* Call-to-Action Section */}
+      <div className="bg-gradient-to-br from-gray-50 to-[hsl(60,4.8%,96%)] py-20 px-10 text-center relative">
+        <div className="absolute top-0 left-0 right-0 h-1 border-gradient"></div>
+        
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-5xl gradient-text font-light mb-8">
+            Lassen Sie uns jetzt über Ihren Service-Berater sprechen
+          </h2>
+          <p className="text-xl text-gray-600 font-light mb-12">
+            Gemeinsam entwickeln wir die perfekte KI-Lösung für {landingPage.companyName}
+          </p>
+          
+          {/* CTA Container */}
+          <div className="bg-white rounded-2xl p-12 shadow-2xl mx-auto">
+            <div className="mb-8">
+              <div className="w-20 h-20 bg-[hsl(15,100%,60%)] rounded-full mx-auto mb-6 flex items-center justify-center">
+                <span className="text-white text-3xl">📅</span>
+              </div>
+              <h3 className="text-3xl font-semibold text-[hsl(240,10%,18%)] mb-4">
+                Termin buchen
+              </h3>
+              <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
+                Entdecken Sie die Möglichkeiten eines digitalen Service-Beraters für {landingPage.companyName}. 
+                In einem persönlichen Gespräch zeigen wir Ihnen, wie D-ID Ihre Kundenbetreuung revolutionieren kann.
+              </p>
+            </div>
+            
+            <a 
+              href={landingPage.meetingLink} 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="inline-block bg-[hsl(15,100%,60%)] hover:bg-[hsl(15,100%,55%)] text-white text-xl font-semibold px-12 py-4 rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl"
+            >
+              <span className="mr-3">→</span>
+              Jetzt kostenloses Beratungsgespräch buchen
+            </a>
+            
+            <div className="mt-8 text-sm text-gray-500">
+              <p>✓ 30 Minuten persönliche Beratung</p>
+              <p>✓ Individuelle Lösungskonzepte für {landingPage.companyName}</p>
+              <p>✓ Sofortige Umsetzungsmöglichkeiten</p>
+            </div>
+          </div>
+          
+          {/* Feature Highlights */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">
+            <div className="text-center">
+              <div className="w-12 h-12 bg-[hsl(15,100%,60%)] rounded-full mx-auto mb-4 flex items-center justify-center">
+                <span className="text-white text-2xl">⚡</span>
+              </div>
+              <h3 className="text-xl font-semibold text-[hsl(240,10%,18%)] mb-2">Sofortige Implementierung</h3>
+              <p className="text-gray-600">Schnelle Integration in bestehende {landingPage.companyName} Systeme</p>
+            </div>
+            <div className="text-center">
+              <div className="w-12 h-12 bg-[hsl(15,100%,60%)] rounded-full mx-auto mb-4 flex items-center justify-center">
+                <span className="text-white text-2xl">🎯</span>
+              </div>
+              <h3 className="text-xl font-semibold text-[hsl(240,10%,18%)] mb-2">Maßgeschneidert</h3>
+              <p className="text-gray-600">Individuelle Anpassung an {landingPage.companyName} Bedürfnisse</p>
+            </div>
+            <div className="text-center">
+              <div className="w-12 h-12 bg-[hsl(15,100%,60%)] rounded-full mx-auto mb-4 flex items-center justify-center">
+                <span className="text-white text-2xl">📈</span>
+              </div>
+              <h3 className="text-xl font-semibold text-[hsl(240,10%,18%)] mb-2">Messbare Erfolge</h3>
+              <p className="text-gray-600">ROI-Tracking und Performance-Analyse</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      {/* Footer */}
+      <footer className="bg-[hsl(240,10%,18%)] text-white py-10 px-10 text-center">
+        <div className="max-w-4xl mx-auto">
+          <p className="text-sm opacity-75">
+            © 2025 {landingPage.companyName} × D-ID. Powered by künstlicher Intelligenz.
+          </p>
+          <p className="text-xs opacity-60 mt-2">
+            <a href={landingPage.meetingLink} target="_blank" rel="noopener noreferrer" className="text-[hsl(15,100%,60%)] hover:underline">
+              Kostenloses Beratungsgespräch vereinbaren
+            </a>
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
+}

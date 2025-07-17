@@ -1,8 +1,17 @@
-# ADAC Service-Berater - Powered by D-ID
+# Landing Page Builder - Powered by D-ID
 
 ## Overview
 
-This is a modern web application built for ADAC (German automotive club) that integrates a D-ID AI agent for customer service. The application provides a digital service advisor interface with AI-powered assistance for ADAC services including memberships, roadside assistance, and insurance inquiries.
+This is a modern web application that serves as a Landing Page Builder for creating dynamic, personalized landing pages with embedded D-ID AI agents. The system allows users to input customer information (company name, logo, D-ID credentials, meeting links) and automatically generates professional landing pages with integrated AI agents for each customer.
+
+## Recent Changes (January 17, 2025)
+
+✓ **Landing Page Builder System**: Transformed from single ADAC page to multi-tenant landing page generator
+✓ **Database Schema**: Added landing_pages table with slug, company info, D-ID credentials, and meeting links
+✓ **Dynamic Routing**: Implemented /page/:slug for customer-specific landing pages  
+✓ **Dashboard Interface**: Created management interface for creating and managing landing pages
+✓ **API System**: Full CRUD operations for landing page management
+✓ **Template Engine**: Dynamic content generation based on customer data
 
 ## User Preferences
 
