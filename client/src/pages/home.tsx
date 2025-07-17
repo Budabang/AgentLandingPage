@@ -1,6 +1,30 @@
+import { useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 
 export default function Home() {
+  useEffect(() => {
+    // D-ID Agent Script Integration
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.src = 'https://agent.d-id.com/v2/index.js';
+    script.setAttribute('data-mode', 'fabio');
+    script.setAttribute('data-client-key', 'YXV0aDB8Njc2MjdhN2I1MzJjNTllZjBmZDE2YzgwOnJOSjc5V2g3OVNxOXZCUGxaV212aw==');
+    script.setAttribute('data-agent-id', 'v2_agt_BhNhLfJH');
+    script.setAttribute('data-name', 'did-agent');
+    script.setAttribute('data-monitor', 'true');
+    script.setAttribute('data-orientation', 'horizontal');
+    script.setAttribute('data-position', 'right');
+    
+    document.head.appendChild(script);
+    
+    return () => {
+      // Cleanup on unmount
+      const existingScript = document.querySelector('script[src="https://agent.d-id.com/v2/index.js"]');
+      if (existingScript) {
+        document.head.removeChild(existingScript);
+      }
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-[hsl(60,4.8%,96%)]">
