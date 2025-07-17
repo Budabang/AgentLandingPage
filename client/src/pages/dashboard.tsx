@@ -113,8 +113,7 @@ export default function Dashboard() {
       slug: page.slug,
       companyName: page.companyName,
       logoUrl: page.logoUrl || '',
-      agentId: page.agentId,
-      clientKey: page.clientKey,
+      embedCode: page.embedCode,
       meetingLink: page.meetingLink || '',
     });
   };
@@ -195,23 +194,17 @@ export default function Dashboard() {
                     />
                   </div>
                   
-                  <div>
-                    <Label htmlFor="agentId">D-ID Agent ID *</Label>
-                    <Input
-                      id="agentId"
-                      placeholder="v2_agt_..."
-                      {...form.register('agentId')}
-                    />
-                  </div>
-                  
                   <div className="md:col-span-2">
-                    <Label htmlFor="clientKey">D-ID Client Key *</Label>
+                    <Label htmlFor="embedCode">D-ID Embed Code *</Label>
                     <Textarea
-                      id="clientKey"
-                      placeholder="YXV0aDB8..."
-                      className="font-mono text-sm"
-                      {...form.register('clientKey')}
+                      id="embedCode"
+                      placeholder='<script type="module" src="https://agent.d-id.com/v2/index.js" data-mode="fabio" data-client-key="..." data-agent-id="..." data-name="did-agent" data-monitor="true" data-orientation="horizontal" data-position="right"></script>'
+                      className="font-mono text-sm min-h-[100px]"
+                      {...form.register('embedCode')}
                     />
+                    <p className="text-sm text-gray-500 mt-1">
+                      Kopieren Sie den kompletten Embed Code direkt von D-ID
+                    </p>
                   </div>
                   
                   <div className="md:col-span-2">
@@ -301,8 +294,8 @@ export default function Dashboard() {
                 <CardContent>
                   <div className="space-y-2 text-sm">
                     <div>
-                      <span className="font-medium">Agent ID:</span>
-                      <p className="text-gray-600 font-mono text-xs">{page.agentId}</p>
+                      <span className="font-medium">Embed Code:</span>
+                      <p className="text-gray-600 font-mono text-xs truncate">{page.embedCode.substring(0, 50)}...</p>
                     </div>
                     <div>
                       <span className="font-medium">Meeting:</span>

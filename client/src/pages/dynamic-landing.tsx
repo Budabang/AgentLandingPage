@@ -19,29 +19,35 @@ export default function DynamicLanding() {
   });
 
   useEffect(() => {
-    if (!landingPage) return;
-
-    // D-ID Agent Script Integration
-    const script = document.createElement('script');
-    script.type = 'module';
-    script.src = 'https://agent.d-id.com/v2/index.js';
-    script.setAttribute('data-mode', 'fabio');
-    script.setAttribute('data-client-key', landingPage.clientKey);
-    script.setAttribute('data-agent-id', landingPage.agentId);
-    script.setAttribute('data-name', 'did-agent');
-    script.setAttribute('data-monitor', 'true');
-    script.setAttribute('data-orientation', 'horizontal');
-    script.setAttribute('data-position', 'right');
+    if (!landingPage?.embedCode) return;
     
-    document.head.appendChild(script);
+    // Parse and inject the embed code
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = landingPage.embedCode;
+    const scriptElement = tempDiv.querySelector('script');
     
-    return () => {
-      // Cleanup on unmount
-      const existingScript = document.querySelector('script[src="https://agent.d-id.com/v2/index.js"]');
-      if (existingScript) {
-        document.head.removeChild(existingScript);
-      }
-    };
+    if (scriptElement) {
+      const newScript = document.createElement('script');
+      newScript.type = scriptElement.type || 'module';
+      newScript.src = scriptElement.src || '';
+      
+      // Copy all data attributes
+      Array.from(scriptElement.attributes).forEach(attr => {
+        if (attr.name.startsWith('data-')) {
+          newScript.setAttribute(attr.name, attr.value);
+        }
+      });
+      
+      document.head.appendChild(newScript);
+      
+      return () => {
+        // Cleanup on unmount
+        const existingScript = document.querySelector('script[src="https://agent.d-id.com/v2/index.js"]');
+        if (existingScript) {
+          document.head.removeChild(existingScript);
+        }
+      };
+    }
   }, [landingPage]);
 
   if (isLoading) {
