@@ -36,11 +36,7 @@ export default function Dashboard() {
 
   const createMutation = useMutation({
     mutationFn: async (data: InsertLandingPage) => {
-      return await apiRequest('/api/landing-pages', {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: { 'Content-Type': 'application/json' },
-      });
+      return await apiRequest('POST', '/api/landing-pages', data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/landing-pages'] });
@@ -62,9 +58,7 @@ export default function Dashboard() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      return await apiRequest(`/api/landing-pages/${id}`, {
-        method: 'DELETE',
-      });
+      return await apiRequest('DELETE', `/api/landing-pages/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/landing-pages'] });

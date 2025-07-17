@@ -1,30 +1,6 @@
-import { useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 
 export default function Home() {
-  useEffect(() => {
-    // D-ID Agent Script Integration
-    const script = document.createElement('script');
-    script.type = 'module';
-    script.src = 'https://agent.d-id.com/v2/index.js';
-    script.setAttribute('data-mode', 'fabio');
-    script.setAttribute('data-client-key', 'YXV0aDB8Njc2MjdhN2I1MzJjNTllZjBmZDE2YzgwOnJOSjc5V2g3OVNxOXZCUGxaV212aw==');
-    script.setAttribute('data-agent-id', 'v2_agt_BhNhLfJH');
-    script.setAttribute('data-name', 'did-agent');
-    script.setAttribute('data-monitor', 'true');
-    script.setAttribute('data-orientation', 'horizontal');
-    script.setAttribute('data-position', 'right');
-    
-    document.head.appendChild(script);
-    
-    return () => {
-      // Cleanup on unmount
-      const existingScript = document.querySelector('script[src="https://agent.d-id.com/v2/index.js"]');
-      if (existingScript) {
-        document.head.removeChild(existingScript);
-      }
-    };
-  }, []);
 
   return (
     <div className="min-h-screen bg-[hsl(60,4.8%,96%)]">
@@ -32,15 +8,13 @@ export default function Home() {
       <div className="bg-gradient-to-r from-[hsl(48,100%,50%)] via-[hsl(45,100%,55%)] to-[hsl(48,100%,50%)] text-[hsl(240,10%,18%)] py-4 px-4 text-center font-semibold text-sm md:text-base shadow-sm">
         <div className="max-w-6xl mx-auto flex items-center justify-center space-x-2 flex-wrap">
           <span className="text-lg">🚀</span>
-          <span>Revolutionieren Sie Ihren Kundenservice mit KI-gestützten Digital Agents</span>
+          <span>Erstellen Sie professionelle Landing Pages mit D-ID AI Agenten in wenigen Minuten</span>
           <span className="hidden md:inline">-</span>
           <a 
-            href="https://meetings.salesloft.com/simpleshow/lukasdemski" 
-            target="_blank" 
-            rel="noopener noreferrer"
+            href="/dashboard" 
             className="text-[hsl(15,100%,60%)] font-bold hover:text-[hsl(15,100%,50%)] transition-colors underline"
           >
-            Jetzt kostenlose Demo vereinbaren!
+            Jetzt starten!
           </a>
         </div>
       </div>
@@ -256,10 +230,10 @@ export default function Home() {
         
         <div className="max-w-4xl mx-auto">
           <h2 className="text-5xl gradient-text font-light mb-8">
-            Lassen Sie uns jetzt über Ihren Service-Berater sprechen
+            Bereit, Ihre ersten Landing Pages zu erstellen?
           </h2>
           <p className="text-xl text-gray-600 font-light mb-12">
-            Gemeinsam entwickeln wir die perfekte KI-Lösung für Ihr Unternehmen
+            Starten Sie jetzt und beeindrucken Sie Ihre Kunden mit professionellen D-ID Landing Pages
           </p>
           
           {/* CTA Container */}
@@ -269,28 +243,26 @@ export default function Home() {
                 <span className="text-white text-3xl">📅</span>
               </div>
               <h3 className="text-3xl font-semibold text-[hsl(240,10%,18%)] mb-4">
-                Termin buchen
+                Dashboard öffnen
               </h3>
               <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
-                Entdecken Sie die Möglichkeiten eines digitalen Service-Beraters für Ihr Unternehmen. 
-                In einem persönlichen Gespräch zeigen wir Ihnen, wie D-ID Ihre Kundenbetreuung revolutionieren kann.
+                Beginnen Sie sofort mit der Erstellung Ihrer ersten Landing Page. 
+                Geben Sie einfach die Kundendaten ein und erstellen Sie in wenigen Minuten eine professionelle Seite.
               </p>
             </div>
             
             <a 
-              href="https://meetings.salesloft.com/simpleshow/lukasdemski" 
-              target="_blank" 
-              rel="noopener noreferrer"
+              href="/dashboard"
               className="inline-block bg-[hsl(15,100%,60%)] hover:bg-[hsl(15,100%,55%)] text-white text-xl font-semibold px-12 py-4 rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl"
             >
               <span className="mr-3">→</span>
-              Jetzt kostenloses Beratungsgespräch buchen
+              Dashboard öffnen und loslegen
             </a>
             
             <div className="mt-8 text-sm text-gray-500">
-              <p>✓ 30 Minuten persönliche Beratung</p>
-              <p>✓ Individuelle Lösungskonzepte</p>
-              <p>✓ Sofortige Umsetzungsmöglichkeiten</p>
+              <p>✓ Sofort einsatzbereit</p>
+              <p>✓ Automatische D-ID Integration</p>
+              <p>✓ Professionelles Design für jeden Kunden</p>
             </div>
           </div>
           
