@@ -56,6 +56,28 @@ export default function Dashboard() {
     },
   });
 
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: InsertLandingPage }) => {
+      return await apiRequest('PUT', `/api/landing-pages/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/landing-pages'] });
+      toast({
+        title: "Erfolg",
+        description: "Landing Page wurde erfolgreich aktualisiert!",
+      });
+      setEditingPage(null);
+      form.reset();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Fehler",
+        description: error.message || "Fehler beim Aktualisieren der Landing Page",
+        variant: "destructive",
+      });
+    },
+  });
+
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
       return await apiRequest('DELETE', `/api/landing-pages/${id}`);
@@ -77,7 +99,30 @@ export default function Dashboard() {
   });
 
   const onSubmit = (data: InsertLandingPage) => {
-    createMutation.mutate(data);
+    if (editingPage) {
+      updateMutation.mutate({ id: editingPage.id, data });
+    } else {
+      createMutation.mutate(data);
+    }
+  };
+
+  const handleEdit = (page: LandingPage) => {
+    setEditingPage(page);
+    setIsCreating(true);
+    form.reset({
+      slug: page.slug,
+      companyName: page.companyName,
+      logoUrl: page.logoUrl || '',
+      agentId: page.agentId,
+      clientKey: page.clientKey,
+      meetingLink: page.meetingLink || '',
+    });
+  };
+
+  const handleCancelEdit = () => {
+    setEditingPage(null);
+    setIsCreating(false);
+    form.reset();
   };
 
   const handleDelete = (id: number) => {
@@ -107,9 +152,14 @@ export default function Dashboard() {
         {isCreating && (
           <Card className="mb-8">
             <CardHeader>
-              <CardTitle>Neue Landing Page erstellen</CardTitle>
+              <CardTitle>
+                {editingPage ? 'Landing Page bearbeiten' : 'Neue Landing Page erstellen'}
+              </CardTitle>
               <CardDescription>
-                Füllen Sie alle Felder aus, um eine neue Landing Page für Ihren Kunden zu erstellen.
+                {editingPage 
+                  ? 'Bearbeiten Sie die Felder, um die Landing Page zu aktualisieren.'
+                  : 'Füllen Sie alle Felder aus, um eine neue Landing Page für Ihren Kunden zu erstellen.'
+                }
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -177,15 +227,19 @@ export default function Dashboard() {
                 <div className="flex gap-4">
                   <Button 
                     type="submit" 
-                    disabled={createMutation.isPending}
+                    disabled={createMutation.isPending || updateMutation.isPending}
                     className="bg-[hsl(15,100%,60%)] hover:bg-[hsl(15,100%,55%)]"
                   >
-                    {createMutation.isPending ? 'Erstelle...' : 'Landing Page erstellen'}
+                    {editingPage ? (
+                      updateMutation.isPending ? 'Aktualisiere...' : 'Landing Page aktualisieren'
+                    ) : (
+                      createMutation.isPending ? 'Erstelle...' : 'Landing Page erstellen'
+                    )}
                   </Button>
                   <Button 
                     type="button" 
                     variant="outline" 
-                    onClick={() => setIsCreating(false)}
+                    onClick={handleCancelEdit}
                   >
                     Abbrechen
                   </Button>
@@ -224,6 +278,14 @@ export default function Dashboard() {
                         <a href={`/page/${page.slug}`} target="_blank" rel="noopener noreferrer">
                           <ExternalLink className="w-4 h-4" />
                         </a>
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleEdit(page)}
+                        disabled={updateMutation.isPending}
+                      >
+                        <Edit className="w-4 h-4" />
                       </Button>
                       <Button
                         size="sm"
