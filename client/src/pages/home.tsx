@@ -1,56 +1,6 @@
-import { useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 
 export default function Home() {
-  useEffect(() => {
-    // D-ID Agent Script Integration
-    const script = document.createElement('script');
-    script.type = 'module';
-    script.src = 'https://agent.d-id.com/v2/index.js';
-    script.setAttribute('data-mode', 'fabio');
-    script.setAttribute('data-client-key', 'YXV0aDB8Njc2MjdhN2I1MzJjNTllZjBmZDE2YzgwOnJOSjc5V2g3OVNxOXZCUGxaV212aw==');
-    script.setAttribute('data-agent-id', 'v2_agt_BhNhLfJH');
-    script.setAttribute('data-name', 'did-agent');
-    script.setAttribute('data-monitor', 'true');
-    script.setAttribute('data-orientation', 'horizontal');
-    script.setAttribute('data-position', 'right');
-    
-    document.head.appendChild(script);
-    
-    // Agent loading state management
-    const timer = setTimeout(() => {
-      const container = document.getElementById('did-agent-container');
-      const agent = document.querySelector('[data-name="did-agent"]');
-      
-      if (agent && container) {
-        container.innerHTML = '';
-        container.appendChild(agent);
-        
-        // Apply custom styling to agent
-        (agent as HTMLElement).style.width = '100%';
-        (agent as HTMLElement).style.height = '100%';
-        (agent as HTMLElement).style.borderRadius = '12px';
-      } else {
-        // Fallback if agent doesn't load
-        if (container) {
-          container.innerHTML = `
-            <div class="text-center py-8">
-              <div class="w-16 h-16 bg-red-100 rounded-full mx-auto mb-4 flex items-center justify-center">
-                <span class="text-red-500 text-2xl">⚠️</span>
-              </div>
-              <p class="text-gray-600">Agent konnte nicht geladen werden</p>
-              <p class="text-sm text-gray-500 mt-2">Bitte versuchen Sie es später erneut</p>
-            </div>
-          `;
-        }
-      }
-    }, 3000);
-    
-    return () => {
-      clearTimeout(timer);
-      document.head.removeChild(script);
-    };
-  }, []);
 
   return (
     <div className="min-h-screen bg-[hsl(60,4.8%,96%)]">
@@ -257,40 +207,47 @@ export default function Home() {
         </div>
       </div>
       
-      {/* Agent Section */}
+      {/* Call-to-Action Section */}
       <div className="bg-gradient-to-br from-gray-50 to-[hsl(60,4.8%,96%)] py-20 px-10 text-center relative">
         <div className="absolute top-0 left-0 right-0 h-1 border-gradient"></div>
         
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl gradient-text font-light mb-5">
-            Erleben Sie den ADAC Service-Berater
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-5xl gradient-text font-light mb-8">
+            Lassen Sie uns jetzt über Ihren Service-Berater sprechen
           </h2>
           <p className="text-xl text-gray-600 font-light mb-12">
-            Interaktiver KI-Agent für sofortige Hilfe und Beratung
+            Gemeinsam entwickeln wir die perfekte KI-Lösung für Ihr Unternehmen
           </p>
           
-          {/* Agent Container */}
-          <div className="agent-container bg-white rounded-2xl p-8 shadow-2xl mx-auto max-w-4xl">
-            <div id="did-agent-container" className="w-full h-96 flex items-center justify-center bg-gray-100 rounded-xl">
-              <div className="text-center">
-                <div className="animate-pulse mb-4">
-                  <div className="w-16 h-16 bg-[hsl(15,100%,60%)] rounded-full mx-auto mb-4 flex items-center justify-center">
-                    <span className="text-white text-2xl">🤖</span>
-                  </div>
-                </div>
-                <p className="text-gray-600 text-lg">Agent wird geladen...</p>
-                <p className="text-sm text-gray-500 mt-2">D-ID Agent startet in wenigen Sekunden</p>
+          {/* CTA Container */}
+          <div className="bg-white rounded-2xl p-12 shadow-2xl mx-auto">
+            <div className="mb-8">
+              <div className="w-20 h-20 bg-[hsl(15,100%,60%)] rounded-full mx-auto mb-6 flex items-center justify-center">
+                <span className="text-white text-3xl">📅</span>
               </div>
+              <h3 className="text-3xl font-semibold text-[hsl(240,10%,18%)] mb-4">
+                Termin buchen
+              </h3>
+              <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
+                Entdecken Sie die Möglichkeiten eines digitalen Service-Beraters für Ihr Unternehmen. 
+                In einem persönlichen Gespräch zeigen wir Ihnen, wie D-ID Ihre Kundenbetreuung revolutionieren kann.
+              </p>
             </div>
             
-            <div className="mt-6 text-center">
-              <p className="text-lg text-[hsl(240,10%,18%)] font-medium">
-                <span className="text-[hsl(15,100%,60%)] font-bold">→</span> 
-                Starten Sie jetzt Ihr Gespräch mit dem ADAC Service-Berater
-              </p>
-              <p className="text-sm text-gray-600 mt-2">
-                Verfügbar 24/7 für alle Ihre Fragen zu ADAC-Services
-              </p>
+            <a 
+              href="https://meetings.salesloft.com/simpleshow/lukasdemski" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="inline-block bg-[hsl(15,100%,60%)] hover:bg-[hsl(15,100%,55%)] text-white text-xl font-semibold px-12 py-4 rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl"
+            >
+              <span className="mr-3">→</span>
+              Jetzt kostenloses Beratungsgespräch buchen
+            </a>
+            
+            <div className="mt-8 text-sm text-gray-500">
+              <p>✓ 30 Minuten persönliche Beratung</p>
+              <p>✓ Individuelle Lösungskonzepte</p>
+              <p>✓ Sofortige Umsetzungsmöglichkeiten</p>
             </div>
           </div>
           
@@ -300,22 +257,22 @@ export default function Home() {
               <div className="w-12 h-12 bg-[hsl(15,100%,60%)] rounded-full mx-auto mb-4 flex items-center justify-center">
                 <span className="text-white text-2xl">⚡</span>
               </div>
-              <h3 className="text-xl font-semibold text-[hsl(240,10%,18%)] mb-2">Sofortige Hilfe</h3>
-              <p className="text-gray-600">Keine Wartezeiten, direkte Antworten auf Ihre Fragen</p>
+              <h3 className="text-xl font-semibold text-[hsl(240,10%,18%)] mb-2">Sofortige Implementierung</h3>
+              <p className="text-gray-600">Schnelle Integration in bestehende Systeme</p>
             </div>
             <div className="text-center">
               <div className="w-12 h-12 bg-[hsl(15,100%,60%)] rounded-full mx-auto mb-4 flex items-center justify-center">
-                <span className="text-white text-2xl">🌍</span>
+                <span className="text-white text-2xl">🎯</span>
               </div>
-              <h3 className="text-xl font-semibold text-[hsl(240,10%,18%)] mb-2">24/7 Verfügbar</h3>
-              <p className="text-gray-600">Rund um die Uhr erreichbar, auch an Feiertagen</p>
+              <h3 className="text-xl font-semibold text-[hsl(240,10%,18%)] mb-2">Maßgeschneidert</h3>
+              <p className="text-gray-600">Individuelle Anpassung an Ihre Bedürfnisse</p>
             </div>
             <div className="text-center">
               <div className="w-12 h-12 bg-[hsl(15,100%,60%)] rounded-full mx-auto mb-4 flex items-center justify-center">
-                <span className="text-white text-2xl">🔒</span>
+                <span className="text-white text-2xl">📈</span>
               </div>
-              <h3 className="text-xl font-semibold text-[hsl(240,10%,18%)] mb-2">DSGVO-konform</h3>
-              <p className="text-gray-600">Sichere Datenverarbeitung nach deutschen Standards</p>
+              <h3 className="text-xl font-semibold text-[hsl(240,10%,18%)] mb-2">Messbare Erfolge</h3>
+              <p className="text-gray-600">ROI-Tracking und Performance-Analyse</p>
             </div>
           </div>
         </div>
