@@ -16,6 +16,7 @@ This is a modern web application that serves as a Landing Page Builder for creat
 ✓ **D-ID Integration Simplified**: Replaced separate Agent ID/Client Key fields with single embed code field
 ✓ **Edit Functionality**: Added complete edit functionality for existing landing pages via dashboard
 ✓ **Partner Section**: Updated to display only company logos without text labels for cleaner design
+✓ **Persistent Storage**: Switched from MemStorage to DatabaseStorage for permanent PostgreSQL data storage
 
 ## User Preferences
 
@@ -81,9 +82,10 @@ This application follows a full-stack architecture with clear separation between
 - TypeScript for type safety across the stack
 
 ### Database & Storage
-- `@neondatabase/serverless`: Neon PostgreSQL driver
-- `drizzle-orm`: Type-safe database operations
+- `@neondatabase/serverless`: Neon PostgreSQL driver for persistent data storage
+- `drizzle-orm`: Type-safe database operations with full CRUD functionality
 - `connect-pg-simple`: PostgreSQL session storage
+- **DatabaseStorage**: Replaces in-memory storage for permanent data persistence
 
 ### UI & Styling
 - `@radix-ui/*`: Accessible component primitives

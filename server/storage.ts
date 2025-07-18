@@ -6,6 +6,8 @@ import {
   type LandingPage,
   type InsertLandingPage,
 } from "@shared/schema";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -106,4 +108,65 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export class DatabaseStorage implements IStorage {
+  // User operations
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(insertUser)
+      .returning();
+    return user;
+  }
+
+  // Landing page operations
+  async getLandingPage(slug: string): Promise<LandingPage | undefined> {
+    const [landingPage] = await db
+      .select()
+      .from(landingPages)
+      .where(eq(landingPages.slug, slug));
+    return landingPage || undefined;
+  }
+
+  async getAllLandingPages(): Promise<LandingPage[]> {
+    return await db.select().from(landingPages);
+  }
+
+  async createLandingPage(insertLandingPage: InsertLandingPage): Promise<LandingPage> {
+    const [landingPage] = await db
+      .insert(landingPages)
+      .values(insertLandingPage)
+      .returning();
+    return landingPage;
+  }
+
+  async updateLandingPage(id: number, updates: Partial<LandingPage>): Promise<LandingPage | undefined> {
+    const [updated] = await db
+      .update(landingPages)
+      .set({
+        ...updates,
+        updatedAt: new Date(),
+      })
+      .where(eq(landingPages.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async deleteLandingPage(id: number): Promise<boolean> {
+    const result = await db
+      .delete(landingPages)
+      .where(eq(landingPages.id, id));
+    return result.rowCount > 0;
+  }
+}
+
+export const storage = new DatabaseStorage();
