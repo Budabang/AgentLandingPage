@@ -12,7 +12,8 @@ export const landingPages = pgTable("landing_pages", {
   id: serial("id").primaryKey(),
   slug: varchar("slug", { length: 100 }).notNull().unique(),
   companyName: text("company_name").notNull(),
-  logoUrl: text("logo_url"),
+  companyWebsite: text("company_website"),
+  logoUrl: text("logo_url"), // Auto-extracted from website
   embedCode: text("embed_code").notNull(),
   meetingLink: text("meeting_link").notNull(),
   isActive: boolean("is_active").default(true),
@@ -28,7 +29,7 @@ export const insertUserSchema = createInsertSchema(users).pick({
 export const insertLandingPageSchema = createInsertSchema(landingPages).pick({
   slug: true,
   companyName: true,
-  logoUrl: true,
+  companyWebsite: true,
   embedCode: true,
   meetingLink: true,
 });

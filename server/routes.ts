@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertLandingPageSchema } from "@shared/schema";
 import { z } from "zod";
+import { LogoExtractor } from "./logoExtractor";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -42,13 +43,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
         validatedData.embedCode = validatedData.embedCode.replace(/\\"/g, '"');
       }
       
+      // Extract logo from company website if provided
+      let logoUrl = null;
+      if (validatedData.companyWebsite) {
+        try {
+          const logoResult = await LogoExtractor.extractLogo(validatedData.companyWebsite);
+          logoUrl = logoResult.logoUrl;
+          console.log(`Logo extracted for ${validatedData.companyName}: ${logoUrl} (source: ${logoResult.source})`);
+        } catch (error) {
+          console.error("Logo extraction failed:", error);
+          // Continue without logo
+        }
+      }
+      
       // Check if slug already exists
       const existing = await storage.getLandingPage(validatedData.slug);
       if (existing) {
         return res.status(400).json({ message: "Slug already exists" });
       }
       
-      const landingPage = await storage.createLandingPage(validatedData);
+      // Create landing page with extracted logo
+      const dataWithLogo = {
+        ...validatedData,
+        logoUrl
+      };
+      
+      const landingPage = await storage.createLandingPage(dataWithLogo);
       res.status(201).json(landingPage);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -67,6 +87,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Clean up embed code: convert JSON-escaped quotes back to regular HTML quotes
       if (updates.embedCode) {
         updates.embedCode = updates.embedCode.replace(/\\"/g, '"');
+      }
+      
+      // Extract logo if company website was updated
+      if (updates.companyWebsite) {
+        try {
+          const logoResult = await LogoExtractor.extractLogo(updates.companyWebsite);
+          updates.logoUrl = logoResult.logoUrl;
+          console.log(`Logo updated: ${updates.logoUrl} (source: ${logoResult.source})`);
+        } catch (error) {
+          console.error("Logo extraction failed during update:", error);
+          // Continue without updating logo
+        }
       }
       
       const updatedLandingPage = await storage.updateLandingPage(id, updates);
