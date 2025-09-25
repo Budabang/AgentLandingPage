@@ -415,20 +415,14 @@ export default function DynamicLanding() {
             />
           </div>
           <span className="text-4xl text-gray-300 font-light">×</span>
-          <div className="text-center flex flex-col items-center">
+          <div className="flex items-center justify-center">
             {landingPage.logoUrl && (
               <img 
                 src={landingPage.logoUrl} 
                 alt={`${landingPage.companyName} Logo`}
-                className="h-12 w-auto object-contain mb-3"
+                className="h-12 w-auto object-contain"
               />
             )}
-            <h3 className="text-2xl font-bold text-[hsl(240,10%,18%)] mb-2">
-              {landingPage.companyName}
-            </h3>
-            <p className="text-sm text-gray-600">
-              Powered by simpleshow & D-ID Technology
-            </p>
           </div>
         </div>
       </div>
