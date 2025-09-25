@@ -29,10 +29,20 @@ export class LogoExtractor {
 
     // Try Wikipedia first if company name is provided
     if (companyName) {
-      const wikipediaLogo = await this.getWikipediaLogo(companyName);
-      if (wikipediaLogo) {
-        return { logoUrl: wikipediaLogo, source: 'wikipedia' };
+      console.log(`Starting Wikipedia logo search for: ${companyName}`);
+      try {
+        const wikipediaLogo = await this.getWikipediaLogo(companyName);
+        if (wikipediaLogo) {
+          console.log(`Wikipedia logo found: ${wikipediaLogo}`);
+          return { logoUrl: wikipediaLogo, source: 'wikipedia' };
+        } else {
+          console.log(`No Wikipedia logo found for: ${companyName}`);
+        }
+      } catch (error) {
+        console.error(`Wikipedia search error for ${companyName}:`, error);
       }
+    } else {
+      console.log('No company name provided for Wikipedia search');
     }
 
     // Try Google Favicon API as fallback
@@ -82,63 +92,116 @@ export class LogoExtractor {
   }
 
   /**
-   * Search for company logo on Wikipedia
+   * Search for company logo on Wikipedia using proper search API
    * Returns high-quality SVG logos when available
    */
   private static async getWikipediaLogo(companyName: string): Promise<string | null> {
     try {
-      // Clean company name for search
-      const searchTerm = companyName
-        .replace(/\b(GmbH|AG|Inc|LLC|Ltd|Corporation|Corp|Company|Co\.)\b/gi, '')
-        .trim();
+      // Search terms to try (prioritize most specific)
+      const searchTerms = [
+        `${companyName} company`,
+        `${companyName} corporation`,
+        `${companyName} Inc`,
+        `${companyName} GmbH`,
+        companyName
+      ];
+
+      for (const searchTerm of searchTerms) {
+        console.log(`Searching Wikipedia for: ${searchTerm}`);
+        
+        // Try English Wikipedia first
+        const logoUrl = await this.searchWikipediaWithAPI(searchTerm, 'en');
+        if (logoUrl) {
+          console.log(`Found Wikipedia logo for ${companyName}: ${logoUrl}`);
+          return logoUrl;
+        }
+        
+        // Try German Wikipedia as fallback
+        const deLogo = await this.searchWikipediaWithAPI(searchTerm, 'de');
+        if (deLogo) {
+          console.log(`Found German Wikipedia logo for ${companyName}: ${deLogo}`);
+          return deLogo;
+        }
+      }
       
-      // Search Wikipedia API for the company page
-      const searchUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(searchTerm)}`;
-      const searchResponse = await fetch(searchUrl, {
+      console.log(`No Wikipedia logo found for ${companyName}`);
+      return null;
+    } catch (error) {
+      console.error('Wikipedia logo search failed:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Search Wikipedia using proper search API then get page summary
+   */
+  private static async searchWikipediaWithAPI(searchTerm: string, lang: string): Promise<string | null> {
+    try {
+      // Step 1: Use Wikipedia search API to find the correct page title
+      const searchApiUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(searchTerm)}&format=json&srlimit=3`;
+      
+      const searchResponse = await fetch(searchApiUrl, {
         headers: {
           'User-Agent': 'LogoExtractor/1.0 (https://simpleshow.com)'
         },
-        signal: AbortSignal.timeout(5000)
+        signal: AbortSignal.timeout(2000)
       });
       
       if (!searchResponse.ok) {
-        // Try with German Wikipedia if English fails
-        const deSearchUrl = `https://de.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(searchTerm)}`;
-        const deSearchResponse = await fetch(deSearchUrl, {
-          headers: {
-            'User-Agent': 'LogoExtractor/1.0 (https://simpleshow.com)'
-          },
-          signal: AbortSignal.timeout(5000)
-        });
-        
-        if (!deSearchResponse.ok) {
-          return null;
-        }
-        
-        const deData = await deSearchResponse.json();
-        if (deData.originalimage?.source) {
-          // Check if it's a logo-like image
-          const imageUrl = deData.originalimage.source;
-          if (this.isLikelyLogo(imageUrl)) {
-            return imageUrl;
-          }
-        }
         return null;
       }
       
-      const data = await searchResponse.json();
+      const searchData = await searchResponse.json();
+      const searchResults = searchData.query?.search || [];
       
-      // Check if the page has an image that could be a logo
-      if (data.originalimage?.source) {
-        const imageUrl = data.originalimage.source;
-        if (this.isLikelyLogo(imageUrl)) {
-          return imageUrl;
+      // Try each search result
+      for (const result of searchResults) {
+        const pageTitle = result.title;
+        console.log(`Checking Wikipedia page: ${pageTitle}`);
+        
+        // Step 2: Get page summary for the found page
+        const summaryUrl = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(pageTitle)}`;
+        
+        const summaryResponse = await fetch(summaryUrl, {
+          headers: {
+            'User-Agent': 'LogoExtractor/1.0 (https://simpleshow.com)'
+          },
+          signal: AbortSignal.timeout(2000)
+        });
+        
+        if (!summaryResponse.ok) {
+          continue;
+        }
+        
+        const summaryData = await summaryResponse.json();
+        
+        // Skip disambiguation pages
+        if (summaryData.type === 'disambiguation') {
+          continue;
+        }
+        
+        // Check original image first (usually higher quality)
+        if (summaryData.originalimage?.source) {
+          const imageUrl = summaryData.originalimage.source;
+          if (this.isLikelyLogo(imageUrl)) {
+            console.log(`Found logo in originalimage: ${imageUrl}`);
+            return imageUrl;
+          }
+        }
+        
+        // Check thumbnail as fallback
+        if (summaryData.thumbnail?.source) {
+          const imageUrl = summaryData.thumbnail.source;
+          if (this.isLikelyLogo(imageUrl)) {
+            console.log(`Found logo in thumbnail: ${imageUrl}`);
+            return imageUrl;
+          }
         }
       }
       
       return null;
     } catch (error) {
-      console.error('Wikipedia logo search failed:', error);
+      console.error(`Wikipedia API search error for ${searchTerm}:`, error);
       return null;
     }
   }
@@ -149,23 +212,43 @@ export class LogoExtractor {
   private static isLikelyLogo(imageUrl: string): boolean {
     const url = imageUrl.toLowerCase();
     
+    // Strongly prefer SVG format for logos (Wikipedia has many company logos in SVG)
+    const isSvg = url.includes('.svg');
+    
     // Check for logo indicators in filename/path
     const logoIndicators = [
-      'logo', 'brand', 'symbol', 'icon', 'mark', 'emblem'
+      'logo', 'brand', 'symbol', 'icon', 'mark', 'emblem', '_logo', '-logo', 'logotype'
     ];
     
     const hasLogoIndicator = logoIndicators.some(indicator => 
       url.includes(indicator)
     );
     
-    // Prefer SVG format for logos
-    const isSvg = url.includes('.svg');
+    // Exclude obvious non-logo images
+    const excludeTerms = [
+      'building', 'headquarters', 'office', 'factory', 'plant', 'store', 
+      'founder', 'ceo', 'person', 'people', 'photo', 'portrait',
+      'map', 'location', 'street', 'interior', 'exterior'
+    ];
     
-    // Check reasonable dimensions (logos are usually smaller than photos)
-    const hasReasonableSize = !url.includes('px-') || 
-      (url.match(/\d+px/) && parseInt(url.match(/\d+/)?.[0] || '0') < 2000);
+    const hasExcludeTerm = excludeTerms.some(term => url.includes(term));
     
-    return Boolean(hasLogoIndicator || isSvg || hasReasonableSize);
+    if (hasExcludeTerm) {
+      return false;
+    }
+    
+    // Company logos on Wikipedia are often SVG files or contain the word "logo"
+    if (isSvg || hasLogoIndicator) {
+      return true;
+    }
+    
+    // For PNG/JPG, be more restrictive - only if it clearly indicates logo
+    const isPngJpg = url.includes('.png') || url.includes('.jpg') || url.includes('.jpeg');
+    if (isPngJpg && hasLogoIndicator) {
+      return true;
+    }
+    
+    return false;
   }
 
   /**
