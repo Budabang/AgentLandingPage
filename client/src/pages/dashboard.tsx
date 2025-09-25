@@ -28,6 +28,7 @@ export default function Dashboard() {
       slug: '',
       companyName: '',
       companyWebsite: '',
+      thumbnailUrl: '',
       embedCode: '',
       meetingLink: '',
     },
@@ -112,6 +113,7 @@ export default function Dashboard() {
       slug: page.slug,
       companyName: page.companyName,
       companyWebsite: page.companyWebsite || '',
+      thumbnailUrl: page.thumbnailUrl || '',
       embedCode: page.embedCode,
       meetingLink: page.meetingLink || '',
     });
@@ -193,6 +195,18 @@ export default function Dashboard() {
                     />
                     <p className="text-sm text-gray-500 mt-1">
                       Logo wird automatisch von der Website extrahiert
+                    </p>
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="thumbnailUrl">Video-Thumbnail URL</Label>
+                    <Input
+                      id="thumbnailUrl"
+                      placeholder="https://example.com/thumbnail.jpg"
+                      {...form.register('thumbnailUrl')}
+                    />
+                    <p className="text-sm text-gray-500 mt-1">
+                      Klick auf Thumbnail aktiviert den AI-Agent
                     </p>
                   </div>
                   
