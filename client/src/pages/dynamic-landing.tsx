@@ -130,7 +130,7 @@ export default function DynamicLanding() {
           logoSelectors.forEach(selector => {
             const elements = document.querySelectorAll(selector);
             elements.forEach(element => {
-              if (element) {
+              if (element instanceof HTMLElement) {
                 element.style.backgroundImage = `url('${simpleshowLogo}')`;
                 element.style.backgroundSize = 'contain';
                 element.style.backgroundRepeat = 'no-repeat';
@@ -405,25 +405,23 @@ export default function DynamicLanding() {
           </Card>
         </div>
         
-        {/* Partner Section */}
+        {/* Partner Section - simpleshow/D-ID Branding */}
         <div className="bg-white rounded-xl p-16 flex items-center justify-center gap-12 shadow-lg mb-20">
           <div className="flex items-center justify-center">
-            {landingPage.logoUrl && (
-              <img 
-                src={landingPage.logoUrl} 
-                alt={`${landingPage.companyName} Logo`}
-                className="h-16 w-auto object-contain"
-              />
-            )}
+            <img 
+              src={simpleshowLogo} 
+              alt="simpleshow - Now part of D-ID"
+              className="h-16 w-auto object-contain"
+            />
           </div>
-          <span className="text-4xl text-gray-300 font-light">+</span>
-          <div className="bg-[hsl(240,10%,18%)] text-white px-10 py-4 rounded-lg relative">
-            <span className="text-4xl font-bold tracking-tight">D-iD</span>
-            <div className="absolute -top-2 right-4 flex space-x-2">
-              <div className="w-2 h-2 bg-[hsl(15,100%,60%)] rounded-full"></div>
-              <div className="w-2 h-2 bg-[hsl(15,100%,60%)] rounded-full"></div>
-              <div className="w-2 h-2 bg-[hsl(15,100%,60%)] rounded-full"></div>
-            </div>
+          <span className="text-4xl text-gray-300 font-light">×</span>
+          <div className="text-center">
+            <h3 className="text-2xl font-bold text-[hsl(240,10%,18%)] mb-2">
+              {landingPage.companyName}
+            </h3>
+            <p className="text-sm text-gray-600">
+              Powered by simpleshow & D-ID Technology
+            </p>
           </div>
         </div>
       </div>
