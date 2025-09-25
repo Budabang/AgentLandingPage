@@ -15,6 +15,7 @@ export const landingPages = pgTable("landing_pages", {
   companyWebsite: text("company_website"),
   logoUrl: text("logo_url"), // Auto-extracted from website
   thumbnailUrl: text("thumbnail_url"), // Video thumbnail for agent activation
+  videoUrl: text("video_url"), // D-ID video URL to play instead of agent
   embedCode: text("embed_code").notNull(),
   meetingLink: text("meeting_link").notNull(),
   isActive: boolean("is_active").default(true),
@@ -32,6 +33,7 @@ export const insertLandingPageSchema = createInsertSchema(landingPages).pick({
   companyName: true,
   companyWebsite: true,
   thumbnailUrl: true,
+  videoUrl: true,
   embedCode: true,
   meetingLink: true,
 });
