@@ -1,12 +1,15 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { type LandingPage } from '@shared/schema';
+import { X } from 'lucide-react';
 import simpleshowLogo from '@assets/logo_simpleshow_D-ID_V2_1758761504859.png';
 
 export default function DynamicLanding() {
   const { slug } = useParams<{ slug: string }>();
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
 
   const { data: landingPage, isLoading, error } = useQuery<LandingPage>({
     queryKey: ['/api/landing-pages', slug],
@@ -503,9 +506,14 @@ export default function DynamicLanding() {
               <div 
                 className="relative cursor-pointer group w-full max-w-4xl"
                 onClick={() => {
-                  // Activate the D-ID agent
-                  const event = new CustomEvent('activateAgent');
-                  window.dispatchEvent(event);
+                  // Play video if available, otherwise activate agent
+                  if (landingPage.videoUrl) {
+                    setIsVideoPlaying(true);
+                  } else {
+                    // Fallback to D-ID agent
+                    const event = new CustomEvent('activateAgent');
+                    window.dispatchEvent(event);
+                  }
                 }}
                 data-testid="video-thumbnail"
               >
@@ -641,6 +649,32 @@ export default function DynamicLanding() {
           </p>
         </div>
       </footer>
+      
+      {/* Video Player Modal */}
+      {isVideoPlaying && landingPage.videoUrl && (
+        <div className="fixed inset-0 bg-black bg-opacity-90 z-50 flex items-center justify-center p-4" onClick={() => setIsVideoPlaying(false)}>
+          <div className="relative w-full max-w-4xl bg-black rounded-lg overflow-hidden">
+            {/* Close Button */}
+            <Button
+              onClick={() => setIsVideoPlaying(false)}
+              className="absolute top-4 right-4 z-10 bg-black bg-opacity-50 hover:bg-opacity-70 text-white border-0 w-10 h-10 rounded-full flex items-center justify-center"
+            >
+              <X className="w-5 h-5" />
+            </Button>
+            
+            {/* Video Player */}
+            <video
+              src={landingPage.videoUrl}
+              controls
+              autoPlay
+              className="w-full h-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              Ihr Browser unterstützt das Video-Element nicht.
+            </video>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
