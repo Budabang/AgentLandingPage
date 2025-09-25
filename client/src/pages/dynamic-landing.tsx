@@ -478,36 +478,66 @@ export default function DynamicLanding() {
           </div>
         </div>
 
-        {/* Central D-ID Agent Section */}
-        <div className="bg-gradient-to-br from-gray-50 to-white rounded-2xl p-12 shadow-xl mb-20 border border-gray-100">
-          <div className="text-center mb-8">
-            <h2 className="text-4xl gradient-text font-light mb-4">
-              Sprechen Sie mit dem {landingPage.companyName} Service-Berater
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Stellen Sie Ihre Fragen direkt an unseren KI-gestützten Service-Berater. 
-              Er steht Ihnen rund um die Uhr zur Verfügung und hilft Ihnen bei allen Anliegen zu {landingPage.companyName}.
-            </p>
-          </div>
-          
-          {/* Agent Container */}
-          <div className="flex justify-center">
-            <div 
-              id="central-did-agent" 
-              data-testid="central-did-agent"
-              className="w-full max-w-4xl bg-white rounded-xl p-8 shadow-lg border border-gray-200"
-              style={{ minHeight: '500px' }}
-            >
-              {/* D-ID Agent will be injected here */}
+        {/* Video Thumbnail Section */}
+        {landingPage.thumbnailUrl && (
+          <div className="bg-gradient-to-br from-gray-50 to-white rounded-2xl p-12 shadow-xl mb-20 border border-gray-100">
+            <div className="text-center mb-8">
+              <h2 className="text-4xl gradient-text font-light mb-4">
+                Sprechen Sie mit dem {landingPage.companyName} Service-Berater
+              </h2>
+              <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+                Klicken Sie auf das Video, um direkt mit unserem KI-gestützten Service-Berater zu sprechen. 
+                Er steht Ihnen rund um die Uhr zur Verfügung und hilft Ihnen bei allen Anliegen zu {landingPage.companyName}.
+              </p>
+            </div>
+            
+            {/* Thumbnail Container */}
+            <div className="flex justify-center">
+              <div 
+                className="relative cursor-pointer group w-full max-w-4xl"
+                onClick={() => {
+                  // Activate the D-ID agent
+                  const event = new CustomEvent('activateAgent');
+                  window.dispatchEvent(event);
+                }}
+                data-testid="video-thumbnail"
+              >
+                <img 
+                  src={landingPage.thumbnailUrl} 
+                  alt={`${landingPage.companyName} Service-Berater Video`}
+                  className="w-full h-auto rounded-xl shadow-lg object-cover transition-transform group-hover:scale-105"
+                  style={{ aspectRatio: '16/9', maxHeight: '500px', objectFit: 'cover' }}
+                />
+                
+                {/* Play Button Overlay */}
+                <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-30 rounded-xl transition-opacity group-hover:bg-opacity-20">
+                  <div className="w-20 h-20 bg-[hsl(15,100%,60%)] rounded-full flex items-center justify-center shadow-lg transition-transform group-hover:scale-110">
+                    <svg 
+                      className="w-8 h-8 text-white ml-1" 
+                      fill="currentColor" 
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M8 5v14l11-7z"/>
+                    </svg>
+                  </div>
+                </div>
+                
+                {/* Hover Overlay */}
+                <div className="absolute bottom-4 left-4 right-4 bg-white bg-opacity-95 rounded-lg p-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <p className="text-[hsl(240,10%,18%)] font-semibold">
+                    🎬 Klicken Sie hier, um den Service-Berater zu aktivieren
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            <div className="text-center mt-8">
+              <p className="text-sm text-gray-500">
+                ✓ Sofortige Antworten ✓ 24/7 verfügbar ✓ Mehrsprachig ✓ DSGVO-konform
+              </p>
             </div>
           </div>
-          
-          <div className="text-center mt-8">
-            <p className="text-sm text-gray-500">
-              ✓ Sofortige Antworten ✓ 24/7 verfügbar ✓ Mehrsprachig ✓ DSGVO-konform
-            </p>
-          </div>
-        </div>
+        )}
       </div>
       
       {/* Call-to-Action Section */}
