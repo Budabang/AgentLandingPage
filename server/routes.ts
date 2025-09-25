@@ -47,7 +47,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let logoUrl = null;
       if (validatedData.companyWebsite) {
         try {
-          const logoResult = await LogoExtractor.extractLogo(validatedData.companyWebsite);
+          const logoResult = await LogoExtractor.extractLogo(validatedData.companyWebsite, validatedData.companyName);
           logoUrl = logoResult.logoUrl;
           console.log(`Logo extracted for ${validatedData.companyName}: ${logoUrl} (source: ${logoResult.source})`);
         } catch (error) {
@@ -92,7 +92,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Extract logo if company website was updated
       if (updates.companyWebsite) {
         try {
-          const logoResult = await LogoExtractor.extractLogo(updates.companyWebsite);
+          const logoResult = await LogoExtractor.extractLogo(updates.companyWebsite, updates.companyName);
           updates.logoUrl = logoResult.logoUrl;
           console.log(`Logo updated: ${updates.logoUrl} (source: ${logoResult.source})`);
         } catch (error) {

@@ -147,7 +147,8 @@ export default function DynamicLanding() {
           
           for (const selector of possibleButtons) {
             const buttons = didWidget.querySelectorAll(selector);
-            for (const button of buttons) {
+            for (let i = 0; i < buttons.length; i++) {
+              const button = buttons[i];
               if (button instanceof HTMLElement && 
                   (button.offsetWidth > 0 && button.offsetHeight > 0) && // Must be visible
                   !button.style.display?.includes('none')) {
