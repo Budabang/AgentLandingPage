@@ -3,6 +3,7 @@ import { useParams } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { Card } from '@/components/ui/card';
 import { type LandingPage } from '@shared/schema';
+import simpleshowLogo from '@assets/logo_simpleshow_D-ID_V2_1758761504859.png';
 
 export default function DynamicLanding() {
   const { slug } = useParams<{ slug: string }>();
@@ -387,6 +388,16 @@ export default function DynamicLanding() {
       {/* Footer */}
       <footer className="bg-[hsl(240,10%,18%)] text-white py-10 px-10 text-center">
         <div className="max-w-4xl mx-auto">
+          {/* Powered by Logo */}
+          <div className="mb-6">
+            <p className="text-xs opacity-60 mb-3">Powered by</p>
+            <img 
+              src={simpleshowLogo} 
+              alt="simpleshow - Now part of D-ID" 
+              className="h-16 mx-auto opacity-90 hover:opacity-100 transition-opacity"
+            />
+          </div>
+          
           <p className="text-sm opacity-75">
             © 2025 {landingPage.companyName} × D-ID. Powered by künstlicher Intelligenz.
           </p>
