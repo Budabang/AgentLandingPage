@@ -29,6 +29,7 @@ export default function Dashboard() {
       companyName: '',
       companyWebsite: '',
       thumbnailUrl: '',
+      videoUrl: '',
       embedCode: '',
       meetingLink: '',
     },
@@ -114,6 +115,7 @@ export default function Dashboard() {
       companyName: page.companyName,
       companyWebsite: page.companyWebsite || '',
       thumbnailUrl: page.thumbnailUrl || '',
+      videoUrl: page.videoUrl || '',
       embedCode: page.embedCode,
       meetingLink: page.meetingLink || '',
     });
@@ -206,7 +208,19 @@ export default function Dashboard() {
                       {...form.register('thumbnailUrl')}
                     />
                     <p className="text-sm text-gray-500 mt-1">
-                      Klick auf Thumbnail aktiviert den AI-Agent
+                      Vorschaubild für das Video
+                    </p>
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="videoUrl">D-ID Video URL</Label>
+                    <Input
+                      id="videoUrl"
+                      placeholder="https://d-id-clips-prod.s3.us-west-2.amazonaws.com/..."
+                      {...form.register('videoUrl')}
+                    />
+                    <p className="text-sm text-gray-500 mt-1">
+                      Video wird beim Klick auf Thumbnail abgespielt
                     </p>
                   </div>
                   
