@@ -28,8 +28,7 @@ export default function Dashboard() {
       slug: '',
       companyName: '',
       logoUrl: '',
-      agentId: '',
-      clientKey: '',
+      embedCode: '',
       meetingLink: '',
     },
   });
