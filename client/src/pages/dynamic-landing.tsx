@@ -124,21 +124,56 @@ export default function DynamicLanding() {
       `;
       document.head.appendChild(customStyles);
       
-      // Function to activate the D-ID agent
+      // Function to activate the D-ID agent by clicking its button
       const activateAgent = () => {
+        // Find and click the actual D-ID agent button/trigger
         const didWidget = document.querySelector('[data-name="did-agent"]');
-        if (didWidget && didWidget instanceof HTMLElement) {
-          didWidget.classList.add('agent-activated');
-          console.log('D-ID Agent activated');
+        if (didWidget) {
+          // Try multiple selectors to find the clickable element
+          const possibleButtons = [
+            'button',
+            '[role="button"]',
+            '.agent-button',
+            '.chat-button',
+            '.start-button',
+            'div[onclick]',
+            '[data-testid*="button"]',
+            '[class*="button"]',
+            '[class*="trigger"]',
+            '[class*="launcher"]'
+          ];
           
-          // Replace logos after activation
+          let buttonFound = false;
+          
+          for (const selector of possibleButtons) {
+            const buttons = didWidget.querySelectorAll(selector);
+            for (const button of buttons) {
+              if (button instanceof HTMLElement && 
+                  (button.offsetWidth > 0 && button.offsetHeight > 0) && // Must be visible
+                  !button.style.display?.includes('none')) {
+                console.log('Clicking D-ID Agent button:', button);
+                button.click();
+                buttonFound = true;
+                break;
+              }
+            }
+            if (buttonFound) break;
+          }
+          
+          // If no button found, try clicking the widget itself
+          if (!buttonFound && didWidget instanceof HTMLElement) {
+            console.log('No button found, clicking widget directly');
+            didWidget.click();
+          }
+          
+          // Apply branding after a short delay
           setTimeout(() => {
             const logoSelectors = [
-              '[data-name="did-agent"].agent-activated .agent-header .logo',
-              '[data-name="did-agent"].agent-activated .branding',
-              '[data-name="did-agent"].agent-activated .powered-by',
-              '[data-name="did-agent"].agent-activated [class*="logo"]',
-              '[data-name="did-agent"].agent-activated [class*="branding"]'
+              '[data-name="did-agent"] .agent-header .logo',
+              '[data-name="did-agent"] .branding',
+              '[data-name="did-agent"] .powered-by',
+              '[data-name="did-agent"] [class*="logo"]',
+              '[data-name="did-agent"] [class*="branding"]'
             ];
             
             logoSelectors.forEach(selector => {
@@ -157,7 +192,9 @@ export default function DynamicLanding() {
                 }
               });
             });
-          }, 500);
+          }, 1000);
+        } else {
+          console.log('D-ID widget not found');
         }
       };
       
@@ -169,39 +206,9 @@ export default function DynamicLanding() {
       // Add event listener for thumbnail click
       window.addEventListener('activateAgent', handleActivateAgent);
       
-      // Ensure agent is loaded but hidden initially
-      const ensureAgentLoaded = () => {
-        const didWidget = document.querySelector('[data-name="did-agent"]');
-        if (didWidget && didWidget instanceof HTMLElement && !didWidget.classList.contains('agent-activated')) {
-          // Make sure it stays hidden initially
-          didWidget.style.display = 'none';
-          didWidget.style.opacity = '0';
-          didWidget.style.visibility = 'hidden';
-        }
-      };
+      // Let D-ID agent load normally - no need to hide it
       
-      // Run multiple times to ensure agent stays hidden until activated
-      setTimeout(ensureAgentLoaded, 1000);
-      setTimeout(ensureAgentLoaded, 3000);
-      setTimeout(ensureAgentLoaded, 5000);
-      
-      // Monitor for new widgets being added
-      const observer = new MutationObserver((mutations) => {
-        mutations.forEach((mutation) => {
-          if (mutation.addedNodes.length > 0) {
-            const hasWidget = Array.from(mutation.addedNodes).some(node => 
-              node instanceof Element && 
-              (node.getAttribute('data-name') === 'did-agent' || 
-               node.querySelector && node.querySelector('[data-name="did-agent"]'))
-            );
-            if (hasWidget) {
-              setTimeout(ensureAgentLoaded, 500);
-            }
-          }
-        });
-      });
-      
-      observer.observe(document.body, { childList: true, subtree: true });
+      // Allow D-ID agent to function normally
       
       return () => {
         // Cleanup on unmount
