@@ -41,11 +41,125 @@ export default function DynamicLanding() {
       
       document.head.appendChild(newScript);
       
+      // Add custom CSS to override D-ID widget logo
+      const customStyles = document.createElement('style');
+      customStyles.innerHTML = `
+        /* Override D-ID widget logo with simpleshow logo - comprehensive approach */
+        
+        /* Target D-ID widget container */
+        [data-name="did-agent"],
+        .did-agent-container,
+        #did-agent {
+          position: relative !important;
+        }
+        
+        /* Replace D-ID logo in widget header */
+        [data-name="did-agent"] .agent-header .logo,
+        [data-name="did-agent"] .branding,
+        [data-name="did-agent"] .powered-by,
+        [data-name="did-agent"] [class*="logo"],
+        [data-name="did-agent"] [class*="branding"],
+        .did-agent-container .logo,
+        .did-agent-container .branding {
+          background-image: url('${simpleshowLogo}') !important;
+          background-size: contain !important;
+          background-repeat: no-repeat !important;
+          background-position: center !important;
+          width: 120px !important;
+          height: 40px !important;
+          text-indent: -9999px !important;
+          overflow: hidden !important;
+          color: transparent !important;
+        }
+        
+        /* Hide D-ID text completely */
+        [data-name="did-agent"] .agent-header .logo span,
+        [data-name="did-agent"] .branding span,
+        [data-name="did-agent"] .powered-by span,
+        .did-agent-container .logo span,
+        .did-agent-container .branding span {
+          display: none !important;
+          visibility: hidden !important;
+        }
+        
+        /* Target widget iframe content */
+        iframe[src*="agent.d-id.com"] {
+          border-radius: 12px !important;
+        }
+        
+        /* More specific targeting for D-ID elements */
+        div[class*="agent"]:has(.logo),
+        div[class*="header"]:has([class*="logo"]),
+        div[data-testid*="logo"],
+        .agent-logo,
+        .d-id-logo,
+        .did-logo {
+          background-image: url('${simpleshowLogo}') !important;
+          background-size: contain !important;
+          background-repeat: no-repeat !important;
+          background-position: center !important;
+          width: 120px !important;
+          height: 40px !important;
+          text-indent: -9999px !important;
+          overflow: hidden !important;
+        }
+        
+        /* Hide any text nodes containing "D-ID" */
+        *:contains("D-ID") {
+          color: transparent !important;
+          font-size: 0 !important;
+        }
+      `;
+      document.head.appendChild(customStyles);
+      
+      // JavaScript approach to replace logo after widget loads
+      const checkAndReplaceLogos = () => {
+        setTimeout(() => {
+          // Find all elements that might contain the D-ID logo
+          const logoSelectors = [
+            '[data-name="did-agent"] .logo',
+            '[data-name="did-agent"] .branding',
+            '[data-name="did-agent"] [class*="logo"]',
+            '.did-agent-container .logo',
+            '.did-agent-container .branding',
+            '.agent-header .logo',
+            '.d-id-logo',
+            '.did-logo'
+          ];
+          
+          logoSelectors.forEach(selector => {
+            const elements = document.querySelectorAll(selector);
+            elements.forEach(element => {
+              if (element) {
+                element.style.backgroundImage = `url('${simpleshowLogo}')`;
+                element.style.backgroundSize = 'contain';
+                element.style.backgroundRepeat = 'no-repeat';
+                element.style.backgroundPosition = 'center';
+                element.style.width = '120px';
+                element.style.height = '40px';
+                element.style.textIndent = '-9999px';
+                element.style.overflow = 'hidden';
+                element.innerHTML = '';
+              }
+            });
+          });
+        }, 2000); // Wait 2 seconds for widget to load
+      };
+      
+      // Run logo replacement
+      checkAndReplaceLogos();
+      
+      // Also run on window load to catch any delayed loading
+      window.addEventListener('load', checkAndReplaceLogos);
+      
       return () => {
         // Cleanup on unmount
         const existingScript = document.querySelector('script[src="https://agent.d-id.com/v2/index.js"]');
         if (existingScript) {
           document.head.removeChild(existingScript);
+        }
+        if (customStyles && document.head.contains(customStyles)) {
+          document.head.removeChild(customStyles);
         }
       };
     }
