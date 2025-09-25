@@ -37,6 +37,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = insertLandingPageSchema.parse(req.body);
       
+      // Clean up embed code: convert JSON-escaped quotes back to regular HTML quotes
+      if (validatedData.embedCode) {
+        validatedData.embedCode = validatedData.embedCode.replace(/\\"/g, '"');
+      }
+      
       // Check if slug already exists
       const existing = await storage.getLandingPage(validatedData.slug);
       if (existing) {
@@ -58,6 +63,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const id = parseInt(req.params.id);
       const updates = req.body;
+      
+      // Clean up embed code: convert JSON-escaped quotes back to regular HTML quotes
+      if (updates.embedCode) {
+        updates.embedCode = updates.embedCode.replace(/\\"/g, '"');
+      }
       
       const updatedLandingPage = await storage.updateLandingPage(id, updates);
       
