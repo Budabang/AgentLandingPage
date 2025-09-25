@@ -27,7 +27,7 @@ export default function Dashboard() {
     defaultValues: {
       slug: '',
       companyName: '',
-      logoUrl: '',
+      companyWebsite: '',
       embedCode: '',
       meetingLink: '',
     },
@@ -111,7 +111,7 @@ export default function Dashboard() {
     form.reset({
       slug: page.slug,
       companyName: page.companyName,
-      logoUrl: page.logoUrl || '',
+      companyWebsite: page.companyWebsite || '',
       embedCode: page.embedCode,
       meetingLink: page.meetingLink || '',
     });
@@ -185,12 +185,15 @@ export default function Dashboard() {
                   </div>
                   
                   <div>
-                    <Label htmlFor="logoUrl">Logo URL</Label>
+                    <Label htmlFor="companyWebsite">Firmen-Website</Label>
                     <Input
-                      id="logoUrl"
-                      placeholder="https://example.com/logo.png"
-                      {...form.register('logoUrl')}
+                      id="companyWebsite"
+                      placeholder="https://www.firma.de oder firma.de"
+                      {...form.register('companyWebsite')}
                     />
+                    <p className="text-sm text-gray-500 mt-1">
+                      Logo wird automatisch von der Website extrahiert
+                    </p>
                   </div>
                   
                   <div className="md:col-span-2">
