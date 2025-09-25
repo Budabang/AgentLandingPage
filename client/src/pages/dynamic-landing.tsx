@@ -415,7 +415,14 @@ export default function DynamicLanding() {
             />
           </div>
           <span className="text-4xl text-gray-300 font-light">×</span>
-          <div className="text-center">
+          <div className="text-center flex flex-col items-center">
+            {landingPage.logoUrl && (
+              <img 
+                src={landingPage.logoUrl} 
+                alt={`${landingPage.companyName} Logo`}
+                className="h-12 w-auto object-contain mb-3"
+              />
+            )}
             <h3 className="text-2xl font-bold text-[hsl(240,10%,18%)] mb-2">
               {landingPage.companyName}
             </h3>
