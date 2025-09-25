@@ -68,7 +68,9 @@ export class MemStorage implements IStorage {
     const landingPage: LandingPage = {
       ...insertLandingPage,
       id,
-      logoUrl: insertLandingPage.logoUrl || null,
+      logoUrl: null, // Will be set by logo extraction
+      companyWebsite: insertLandingPage.companyWebsite || null,
+      thumbnailUrl: insertLandingPage.thumbnailUrl || null,
       isActive: true,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -165,7 +167,7 @@ export class DatabaseStorage implements IStorage {
     const result = await db
       .delete(landingPages)
       .where(eq(landingPages.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount || 0) > 0;
   }
 }
 

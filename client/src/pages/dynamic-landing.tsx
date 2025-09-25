@@ -41,60 +41,51 @@ export default function DynamicLanding() {
       
       document.head.appendChild(newScript);
       
-      // Add custom CSS for central agent positioning and styling
+      // Add custom CSS for agent styling and control
       const customStyles = document.createElement('style');
       customStyles.innerHTML = `
-        /* Central D-ID Agent Container Styling */
-        #central-did-agent {
-          display: flex !important;
-          justify-content: center !important;
-          align-items: center !important;
-          min-height: 500px !important;
-          width: 100% !important;
-        }
-        
-        /* D-ID Agent in central container */
-        [data-name="central-did-agent"],
-        #central-did-agent [data-name="did-agent"],
-        #central-did-agent iframe,
-        #central-did-agent > div {
-          position: static !important;
-          width: 100% !important;
-          height: 100% !important;
-          border-radius: 12px !important;
-          box-shadow: none !important;
-        }
-        
-        /* Override floating widget styles */
-        [data-name="central-did-agent"] {
-          position: static !important;
-          right: auto !important;
-          bottom: auto !important;
-          top: auto !important;
-          left: auto !important;
-          transform: none !important;
-          z-index: auto !important;
-        }
-        
-        /* Move default floating widget to center and hide floating behavior */
+        /* Initially hide the D-ID agent */
         [data-name="did-agent"] {
-          position: static !important;
-          right: auto !important;
-          bottom: auto !important;
-          top: auto !important;
-          left: auto !important;
-          transform: none !important;
-          z-index: auto !important;
-          width: 100% !important;
-          height: auto !important;
+          display: none !important;
+          opacity: 0 !important;
+          visibility: hidden !important;
         }
         
-        /* Override D-ID widget logo with simpleshow logo in central container */
-        #central-did-agent .agent-header .logo,
-        #central-did-agent .branding,
-        #central-did-agent .powered-by,
-        #central-did-agent [class*="logo"],
-        #central-did-agent [class*="branding"] {
+        /* When activated, show agent in sidebar position */
+        [data-name="did-agent"].agent-activated {
+          display: block !important;
+          opacity: 1 !important;
+          visibility: visible !important;
+          position: fixed !important;
+          right: 20px !important;
+          bottom: 20px !important;
+          z-index: 9999 !important;
+          width: 400px !important;
+          max-width: 90vw !important;
+          max-height: 600px !important;
+          border-radius: 12px !important;
+          box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2) !important;
+          animation: slideIn 0.3s ease-out !important;
+        }
+        
+        /* Slide in animation */
+        @keyframes slideIn {
+          from {
+            transform: translateX(100%) translateY(100%);
+            opacity: 0;
+          }
+          to {
+            transform: translateX(0) translateY(0);
+            opacity: 1;
+          }
+        }
+        
+        /* Override D-ID widget logo with simpleshow logo */
+        [data-name="did-agent"].agent-activated .agent-header .logo,
+        [data-name="did-agent"].agent-activated .branding,
+        [data-name="did-agent"].agent-activated .powered-by,
+        [data-name="did-agent"].agent-activated [class*="logo"],
+        [data-name="did-agent"].agent-activated [class*="branding"] {
           background-image: url('${simpleshowLogo}') !important;
           background-size: contain !important;
           background-repeat: no-repeat !important;
@@ -106,87 +97,95 @@ export default function DynamicLanding() {
           color: transparent !important;
         }
         
-        /* Hide D-ID text in central container */
-        #central-did-agent .agent-header .logo span,
-        #central-did-agent .branding span,
-        #central-did-agent .powered-by span {
+        /* Hide D-ID text completely */
+        [data-name="did-agent"].agent-activated .agent-header .logo span,
+        [data-name="did-agent"].agent-activated .branding span,
+        [data-name="did-agent"].agent-activated .powered-by span {
           display: none !important;
           visibility: hidden !important;
         }
         
-        /* Style iframe in central container */
-        #central-did-agent iframe[src*="agent.d-id.com"] {
+        /* Style iframe in activated agent */
+        [data-name="did-agent"].agent-activated iframe[src*="agent.d-id.com"] {
           border-radius: 12px !important;
           width: 100% !important;
-          min-height: 400px !important;
+          height: 100% !important;
+        }
+        
+        /* Mobile responsive */
+        @media (max-width: 768px) {
+          [data-name="did-agent"].agent-activated {
+            right: 10px !important;
+            bottom: 10px !important;
+            width: calc(100vw - 20px) !important;
+            max-height: 500px !important;
+          }
         }
       `;
       document.head.appendChild(customStyles);
       
-      // JavaScript approach to move widget to central container
-      const moveWidgetToCentral = () => {
-        setTimeout(() => {
-          const centralContainer = document.getElementById('central-did-agent');
-          const didWidget = document.querySelector('[data-name="did-agent"]');
+      // Function to activate the D-ID agent
+      const activateAgent = () => {
+        const didWidget = document.querySelector('[data-name="did-agent"]');
+        if (didWidget && didWidget instanceof HTMLElement) {
+          didWidget.classList.add('agent-activated');
+          console.log('D-ID Agent activated');
           
-          if (centralContainer && didWidget && !centralContainer.contains(didWidget)) {
-            // Remove any existing content in central container
-            centralContainer.innerHTML = '';
+          // Replace logos after activation
+          setTimeout(() => {
+            const logoSelectors = [
+              '[data-name="did-agent"].agent-activated .agent-header .logo',
+              '[data-name="did-agent"].agent-activated .branding',
+              '[data-name="did-agent"].agent-activated .powered-by',
+              '[data-name="did-agent"].agent-activated [class*="logo"]',
+              '[data-name="did-agent"].agent-activated [class*="branding"]'
+            ];
             
-            // Move the D-ID widget to the central container
-            centralContainer.appendChild(didWidget);
-            
-            // Ensure the widget is properly sized in the container
-            if (didWidget instanceof HTMLElement) {
-              didWidget.style.width = '100%';
-              didWidget.style.height = '100%';
-              didWidget.style.position = 'static';
-              didWidget.style.transform = 'none';
-            }
-            
-            console.log('D-ID Widget moved to central container');
-          }
-          
-          // Replace logos wherever they appear
-          const logoSelectors = [
-            '.agent-header .logo',
-            '.branding',
-            '.powered-by',
-            '[class*="logo"]',
-            '[class*="branding"]'
-          ];
-          
-          logoSelectors.forEach(selector => {
-            const elements = document.querySelectorAll(selector);
-            elements.forEach(element => {
-              if (element instanceof HTMLElement && 
-                  (element.textContent?.includes('D-ID') || 
-                   element.innerHTML?.includes('D-ID') || 
-                   element.className?.includes('logo'))) {
-                element.style.backgroundImage = `url('${simpleshowLogo}')`;
-                element.style.backgroundSize = 'contain';
-                element.style.backgroundRepeat = 'no-repeat';
-                element.style.backgroundPosition = 'center';
-                element.style.width = '120px';
-                element.style.height = '40px';
-                element.style.textIndent = '-9999px';
-                element.style.overflow = 'hidden';
-                element.innerHTML = '';
-              }
+            logoSelectors.forEach(selector => {
+              const elements = document.querySelectorAll(selector);
+              elements.forEach(element => {
+                if (element instanceof HTMLElement) {
+                  element.style.backgroundImage = `url('${simpleshowLogo}')`;
+                  element.style.backgroundSize = 'contain';
+                  element.style.backgroundRepeat = 'no-repeat';
+                  element.style.backgroundPosition = 'center';
+                  element.style.width = '120px';
+                  element.style.height = '40px';
+                  element.style.textIndent = '-9999px';
+                  element.style.overflow = 'hidden';
+                  element.innerHTML = '';
+                }
+              });
             });
-          });
-        }, 2000);
+          }, 500);
+        }
       };
       
-      // Run multiple times to catch dynamic widget loading
-      moveWidgetToCentral();
-      setTimeout(moveWidgetToCentral, 4000);
-      setTimeout(moveWidgetToCentral, 6000);
+      // Event listener for agent activation
+      const handleActivateAgent = () => {
+        activateAgent();
+      };
       
-      // Also run on window load
-      window.addEventListener('load', moveWidgetToCentral);
+      // Add event listener for thumbnail click
+      window.addEventListener('activateAgent', handleActivateAgent);
       
-      // Observe DOM changes to catch late-loading widgets
+      // Ensure agent is loaded but hidden initially
+      const ensureAgentLoaded = () => {
+        const didWidget = document.querySelector('[data-name="did-agent"]');
+        if (didWidget && didWidget instanceof HTMLElement && !didWidget.classList.contains('agent-activated')) {
+          // Make sure it stays hidden initially
+          didWidget.style.display = 'none';
+          didWidget.style.opacity = '0';
+          didWidget.style.visibility = 'hidden';
+        }
+      };
+      
+      // Run multiple times to ensure agent stays hidden until activated
+      setTimeout(ensureAgentLoaded, 1000);
+      setTimeout(ensureAgentLoaded, 3000);
+      setTimeout(ensureAgentLoaded, 5000);
+      
+      // Monitor for new widgets being added
       const observer = new MutationObserver((mutations) => {
         mutations.forEach((mutation) => {
           if (mutation.addedNodes.length > 0) {
@@ -196,7 +195,7 @@ export default function DynamicLanding() {
                node.querySelector && node.querySelector('[data-name="did-agent"]'))
             );
             if (hasWidget) {
-              setTimeout(moveWidgetToCentral, 1000);
+              setTimeout(ensureAgentLoaded, 500);
             }
           }
         });
