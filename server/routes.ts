@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertLandingPageSchema } from "@shared/schema";
 import { z } from "zod";
-import { LogoExtractor } from "./logoExtractor";
+// import { LogoExtractor } from "./logoExtractor"; // No longer needed for manual uploads
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -97,32 +97,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         validatedData.embedCode = validatedData.embedCode.replace(/\\"/g, '"');
       }
       
-      // Extract logo from company website if provided
-      let logoUrl = null;
-      if (validatedData.companyWebsite) {
-        try {
-          const logoResult = await LogoExtractor.extractLogo(validatedData.companyWebsite, validatedData.companyName);
-          logoUrl = logoResult.logoUrl;
-          console.log(`Logo extracted for ${validatedData.companyName}: ${logoUrl} (source: ${logoResult.source})`);
-        } catch (error) {
-          console.error("Logo extraction failed:", error);
-          // Continue without logo
-        }
-      }
-      
       // Check if slug already exists
       const existing = await storage.getLandingPage(validatedData.slug);
       if (existing) {
         return res.status(400).json({ message: "Slug already exists" });
       }
       
-      // Create landing page with extracted logo
-      const dataWithLogo = {
-        ...validatedData,
-        logoUrl
-      };
-      
-      const landingPage = await storage.createLandingPage(dataWithLogo);
+      // Create landing page (logo will be uploaded separately)
+      const landingPage = await storage.createLandingPage(validatedData);
       res.status(201).json(landingPage);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -143,17 +125,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         updates.embedCode = updates.embedCode.replace(/\\"/g, '"');
       }
       
-      // Extract logo if company website was updated
-      if (updates.companyWebsite) {
-        try {
-          const logoResult = await LogoExtractor.extractLogo(updates.companyWebsite, updates.companyName);
-          updates.logoUrl = logoResult.logoUrl;
-          console.log(`Logo updated: ${updates.logoUrl} (source: ${logoResult.source})`);
-        } catch (error) {
-          console.error("Logo extraction failed during update:", error);
-          // Continue without updating logo
-        }
-      }
+      // Logo updates will be handled separately through upload endpoint
       
       const updatedLandingPage = await storage.updateLandingPage(id, updates);
       
