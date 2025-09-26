@@ -229,14 +229,14 @@ export default function DynamicLanding() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen text-gray-900 flex items-center justify-center" style={{backgroundColor: '#f8f9fa'}}>
+      <div className="min-h-screen text-white flex items-center justify-center" style={{backgroundColor: '#f8f9fa'}}>
         <div className="text-center">
           <div className="animate-pulse mb-4">
             <div className="w-16 h-16 bg-[hsl(15,100%,60%)] rounded-full mx-auto mb-4 flex items-center justify-center">
-              <span className="text-gray-900 text-2xl">🚀</span>
+              <span className="text-white text-2xl">🚀</span>
             </div>
           </div>
-          <p className="text-gray-600 text-lg">Landing Page wird geladen...</p>
+          <p className="text-gray-400 text-lg">Landing Page wird geladen...</p>
         </div>
       </div>
     );
@@ -244,13 +244,13 @@ export default function DynamicLanding() {
 
   if (error || !landingPage) {
     return (
-      <div className="min-h-screen text-gray-900 flex items-center justify-center" style={{backgroundColor: '#f8f9fa'}}>
+      <div className="min-h-screen text-white flex items-center justify-center" style={{backgroundColor: '#f8f9fa'}}>
         <Card className="p-8 text-center max-w-md bg-white border-gray-200">
           <div className="w-16 h-16 bg-red-100 rounded-full mx-auto mb-4 flex items-center justify-center">
             <span className="text-red-500 text-2xl">❌</span>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Seite nicht gefunden</h1>
-          <p className="text-gray-600 mb-4">Die angeforderte Landing Page existiert nicht.</p>
+          <h1 className="text-2xl font-bold text-white mb-2">Seite nicht gefunden</h1>
+          <p className="text-gray-400 mb-4">Die angeforderte Landing Page existiert nicht.</p>
           <a 
             href="/" 
             className="inline-block bg-orange-500 hover:bg-orange-600 text-black px-6 py-2 rounded-lg transition-colors font-bold"
@@ -263,9 +263,9 @@ export default function DynamicLanding() {
   }
 
   return (
-    <div className="min-h-screen text-gray-900" style={{backgroundColor: '#f8f9fa'}}>
+    <div className="min-h-screen bg-gray-950 text-white">
       {/* Top Banner */}
-      <div className="bg-white border-b border-gray-200 text-gray-900 py-4 px-4 text-center font-semibold text-sm md:text-base">
+      <div className="bg-gray-900 border-b border-gray-800 text-white py-4 px-4 text-center font-semibold text-sm md:text-base">
         <div className="max-w-6xl mx-auto flex items-center justify-center space-x-2 flex-wrap">
           <span className="text-lg">🚀</span>
           <span>Revolutionieren Sie Ihren Kundenservice mit KI-gestützten Digital Agents</span>
@@ -282,7 +282,7 @@ export default function DynamicLanding() {
       </div>
       
       {/* Hero Section */}
-      <div className="bg-gradient-to-br from-gray-100 to-gray-200 text-gray-900 py-24 px-10 text-center relative overflow-hidden">
+      <div style={{backgroundColor: '#f8f9fa'}} className="text-gray-900 py-24 px-10 text-center relative overflow-hidden">
         <div className="relative z-10">
           <h1 className="text-6xl text-gray-900 font-light mb-5 tracking-tight drop-shadow-lg">
             {landingPage.companyName} Service-Berater
@@ -297,87 +297,87 @@ export default function DynamicLanding() {
 
       {/* Main Content Container */}
       <div className="max-w-7xl mx-auto py-16 px-10">
-        <h2 className="text-3xl md:text-4xl lg:text-5xl text-gray-900 font-light text-center mb-16 px-4 leading-tight">
+        <h2 className="text-3xl md:text-4xl lg:text-5xl text-white font-light text-center mb-16 px-4 leading-tight">
           {landingPage.companyName}'s Digital Journey
         </h2>
         
         {/* Three Column Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 mb-20">
           {/* Problem Statement */}
-          <Card className="card-hover bg-white p-10 rounded-xl shadow-lg border border-gray-200">
+          <Card className="card-hover bg-gray-900 p-10 rounded-xl shadow-lg border border-gray-800">
             <h2 className="text-orange-500 text-4xl font-light mb-8">
               1. Problem Statement
             </h2>
             
-            <p className="text-gray-700 leading-relaxed mb-4 text-lg">
+            <p className="text-gray-300 leading-relaxed mb-4 text-lg">
               {landingPage.companyName} erhält täglich <strong className="text-orange-500">tausende Anfragen</strong> zu 
               Services, Support und Beratung über verschiedene Kanäle.
             </p>
             
-            <p className="text-gray-600 leading-relaxed mb-4">
+            <p className="text-gray-400 leading-relaxed mb-4">
               Die <strong className="text-orange-500">Servicehotlines</strong> sind häufig überlastet, 
               besonders in Stoßzeiten, was zu langen Wartezeiten führt.
             </p>
             
-            <p className="text-gray-600 leading-relaxed mb-4">
+            <p className="text-gray-400 leading-relaxed mb-4">
               Kunden erwarten <strong className="text-orange-500">sofortige Hilfe</strong>, 
               insbesondere bei dringenden Anfragen - 24 Stunden am Tag, 7 Tage die Woche.
             </p>
             
-            <p className="text-gray-600 leading-relaxed">
+            <p className="text-gray-400 leading-relaxed">
               Die <strong className="text-orange-500">Komplexität</strong> der verschiedenen Services 
               und Leistungen überfordert viele Kunden und Interessenten.
             </p>
           </Card>
           
           {/* The Challenge */}
-          <Card className="card-hover bg-white p-10 rounded-xl shadow-lg border border-gray-200">
+          <Card className="card-hover bg-gray-900 p-10 rounded-xl shadow-lg border border-gray-800">
             <h2 className="text-orange-500 text-4xl font-light mb-8">
               2. The Challenge
             </h2>
             
             <div className="space-y-6">
               <div>
-                <h3 className="text-gray-900 text-xl font-semibold mb-3 border-l-4 border-orange-500 pl-4 transition-all duration-300">
+                <h3 className="text-white text-xl font-semibold mb-3 border-l-4 border-orange-500 pl-4 transition-all duration-300">
                   Service-Kapazität:
                 </h3>
-                <p className="text-gray-600 leading-relaxed">
+                <p className="text-gray-400 leading-relaxed">
                   Begrenzte Anzahl von Service-Mitarbeitern bei steigenden Anfragen.
                 </p>
               </div>
               
               <div>
-                <h3 className="text-gray-900 text-xl font-semibold mb-3 border-l-4 border-orange-500 pl-4 transition-all duration-300">
+                <h3 className="text-white text-xl font-semibold mb-3 border-l-4 border-orange-500 pl-4 transition-all duration-300">
                   Reaktionszeit:
                 </h3>
-                <p className="text-gray-600 leading-relaxed">
+                <p className="text-gray-400 leading-relaxed">
                   Bei dringenden Anfragen zählt jede Minute - manuelle Prozesse verzögern die Hilfe.
                 </p>
               </div>
               
               <div>
-                <h3 className="text-gray-900 text-xl font-semibold mb-3 border-l-4 border-orange-500 pl-4 transition-all duration-300">
+                <h3 className="text-white text-xl font-semibold mb-3 border-l-4 border-orange-500 pl-4 transition-all duration-300">
                   Informationskomplexität:
                 </h3>
-                <p className="text-gray-600 leading-relaxed">
+                <p className="text-gray-400 leading-relaxed">
                   Verschiedene Services mit jeweils unterschiedlichen Leistungen und Konditionen.
                 </p>
               </div>
               
               <div>
-                <h3 className="text-gray-900 text-xl font-semibold mb-3 border-l-4 border-orange-500 pl-4 transition-all duration-300">
+                <h3 className="text-white text-xl font-semibold mb-3 border-l-4 border-orange-500 pl-4 transition-all duration-300">
                   Verfügbarkeit:
                 </h3>
-                <p className="text-gray-600 leading-relaxed">
+                <p className="text-gray-400 leading-relaxed">
                   Anfragen kommen rund um die Uhr - Service muss immer erreichbar sein.
                 </p>
               </div>
               
               <div>
-                <h3 className="text-gray-900 text-xl font-semibold mb-3 border-l-4 border-orange-500 pl-4 transition-all duration-300">
+                <h3 className="text-white text-xl font-semibold mb-3 border-l-4 border-orange-500 pl-4 transition-all duration-300">
                   Konsistenz:
                 </h3>
-                <p className="text-gray-600 leading-relaxed">
+                <p className="text-gray-400 leading-relaxed">
                   Einheitliche, korrekte Beratung über alle Kanäle hinweg sicherstellen.
                 </p>
               </div>
@@ -385,48 +385,48 @@ export default function DynamicLanding() {
           </Card>
           
           {/* The Solution */}
-          <Card className="card-hover bg-white p-10 rounded-xl shadow-lg border border-gray-200">
+          <Card className="card-hover bg-gray-900 p-10 rounded-xl shadow-lg border border-gray-800">
             <h2 className="text-orange-500 text-4xl font-light mb-8">
               3. The Solution
             </h2>
             
-            <p className="text-gray-700 leading-relaxed mb-6 text-lg">
+            <p className="text-gray-300 leading-relaxed mb-6 text-lg">
               Ein <strong className="text-orange-500">KI-gestützter Digital Agent</strong> powered by D-ID 
               als digitaler Erstansprechpartner für {landingPage.companyName}.
             </p>
             
             <div className="mb-6">
-              <h3 className="text-gray-900 text-xl font-semibold mb-4 border-l-4 border-orange-500 pl-4">
+              <h3 className="text-white text-xl font-semibold mb-4 border-l-4 border-orange-500 pl-4">
                 Warum <span className="text-orange-500">D-ID</span> Digital Agent:
               </h3>
               <ul className="space-y-2">
                 <li className="flex items-start">
                   <span className="text-orange-500 font-bold text-xl mr-3 mt-1">•</span>
-                  <span className="text-gray-600">
+                  <span className="text-gray-400">
                     <strong className="text-orange-500">24/7 Verfügbarkeit</strong> ohne Wartezeiten
                   </span>
                 </li>
                 <li className="flex items-start">
                   <span className="text-orange-500 font-bold text-xl mr-3 mt-1">•</span>
-                  <span className="text-gray-600">
+                  <span className="text-gray-400">
                     <strong className="text-orange-500">Sofortige Antworten</strong> auf häufige Fragen
                   </span>
                 </li>
                 <li className="flex items-start">
                   <span className="text-orange-500 font-bold text-xl mr-3 mt-1">•</span>
-                  <span className="text-gray-600">
+                  <span className="text-gray-400">
                     <strong className="text-orange-500">Prioritäre Behandlung</strong> für kritische Situationen
                   </span>
                 </li>
                 <li className="flex items-start">
                   <span className="text-orange-500 font-bold text-xl mr-3 mt-1">•</span>
-                  <span className="text-gray-600">
+                  <span className="text-gray-400">
                     <strong className="text-orange-500">Konsistente Beratung</strong> basierend auf aktuellen Daten
                   </span>
                 </li>
                 <li className="flex items-start">
                   <span className="text-orange-500 font-bold text-xl mr-3 mt-1">•</span>
-                  <span className="text-gray-600">
+                  <span className="text-gray-400">
                     <strong className="text-orange-500">Mehrsprachiger Support</strong> für internationale Kunden
                   </span>
                 </li>
@@ -434,31 +434,31 @@ export default function DynamicLanding() {
             </div>
             
             <div>
-              <h3 className="text-gray-900 text-xl font-semibold mb-4 border-l-4 border-orange-500 pl-4">
+              <h3 className="text-white text-xl font-semibold mb-4 border-l-4 border-orange-500 pl-4">
                 Technologie-Vorteile:
               </h3>
               <ul className="space-y-2">
                 <li className="flex items-start">
                   <span className="text-orange-500 font-bold text-xl mr-3 mt-1">•</span>
-                  <span className="text-gray-600">
+                  <span className="text-gray-400">
                     <strong className="text-orange-500">Natürliche Konversation</strong> mit empathischem Verständnis
                   </span>
                 </li>
                 <li className="flex items-start">
                   <span className="text-orange-500 font-bold text-xl mr-3 mt-1">•</span>
-                  <span className="text-gray-600">
+                  <span className="text-gray-400">
                     <strong className="text-orange-500">Komplexe Beratung</strong> zu Services und Leistungen
                   </span>
                 </li>
                 <li className="flex items-start">
                   <span className="text-orange-500 font-bold text-xl mr-3 mt-1">•</span>
-                  <span className="text-gray-600">
+                  <span className="text-gray-400">
                     <strong className="text-orange-500">Sichere Datenverarbeitung</strong> gemäß DSGVO
                   </span>
                 </li>
                 <li className="flex items-start">
                   <span className="text-orange-500 font-bold text-xl mr-3 mt-1">•</span>
-                  <span className="text-gray-600">
+                  <span className="text-gray-400">
                     <strong className="text-orange-500">Skalierbarkeit</strong> für alle Kunden
                   </span>
                 </li>
@@ -468,7 +468,7 @@ export default function DynamicLanding() {
         </div>
         
         {/* Partner Section - simpleshow/D-ID Branding */}
-        <div className="bg-white rounded-xl p-16 flex items-center justify-center gap-12 shadow-lg mb-20 border border-gray-200">
+        <div className="bg-gray-900 rounded-xl p-16 flex items-center justify-center gap-12 shadow-lg mb-20 border border-gray-800">
           <div className="flex items-center justify-center">
             <img 
               src={simpleshowLogo} 
@@ -490,12 +490,12 @@ export default function DynamicLanding() {
 
         {/* Video Thumbnail Section */}
         {landingPage.thumbnailUrl && (
-          <div className="bg-white rounded-2xl p-12 shadow-xl mb-20 border border-gray-200">
+          <div className="bg-gray-900 rounded-2xl p-12 shadow-xl mb-20 border border-gray-800">
             <div className="text-center mb-8">
-              <h2 className="text-4xl text-gray-900 font-light mb-4">
+              <h2 className="text-4xl text-white font-light mb-4">
                 Sprechen Sie mit dem {landingPage.companyName} Service-Berater
               </h2>
-              <p className="text-xl text-gray-700 max-w-3xl mx-auto">
+              <p className="text-xl text-gray-300 max-w-3xl mx-auto">
                 Klicken Sie auf das Video, um direkt mit unserem KI-gestützten Service-Berater zu sprechen. 
                 Er steht Ihnen rund um die Uhr zur Verfügung und hilft Ihnen bei allen Anliegen zu {landingPage.companyName}.
               </p>
@@ -528,7 +528,7 @@ export default function DynamicLanding() {
                 <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-30 rounded-xl transition-opacity group-hover:bg-opacity-20">
                   <div className="w-20 h-20 bg-orange-500 rounded-full flex items-center justify-center shadow-lg transition-transform group-hover:scale-110">
                     <svg 
-                      className="w-8 h-8 text-gray-900 ml-1" 
+                      className="w-8 h-8 text-white ml-1" 
                       fill="currentColor" 
                       viewBox="0 0 24 24"
                     >
@@ -539,7 +539,7 @@ export default function DynamicLanding() {
                 
                 {/* Hover Overlay */}
                 <div className="absolute bottom-4 left-4 right-4 bg-black bg-opacity-95 rounded-lg p-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <p className="text-gray-900 font-semibold">
+                  <p className="text-white font-semibold">
                     🎬 Klicken Sie hier, um den Service-Berater zu aktivieren
                   </p>
                 </div>
@@ -547,7 +547,7 @@ export default function DynamicLanding() {
             </div>
             
             <div className="text-center mt-8">
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-gray-400">
                 ✓ Sofortige Antworten ✓ 24/7 verfügbar ✓ Mehrsprachig ✓ DSGVO-konform
               </p>
             </div>
@@ -556,14 +556,14 @@ export default function DynamicLanding() {
       </div>
       
       {/* Call-to-Action Section */}
-      <div className="bg-gray-100 py-20 px-10 text-center relative">
+      <div className="bg-gray-950 py-20 px-10 text-center relative">
         <div className="absolute top-0 left-0 right-0 h-1 border-gradient"></div>
         
         <div className="max-w-4xl mx-auto">
-          <h2 className="text-5xl text-gray-900 font-light mb-8">
+          <h2 className="text-5xl text-white font-light mb-8">
             Lassen Sie uns jetzt über Ihren Service-Berater sprechen
           </h2>
-          <p className="text-xl text-gray-700 font-light mb-12">
+          <p className="text-xl text-gray-300 font-light mb-12">
             Gemeinsam entwickeln wir die perfekte KI-Lösung für {landingPage.companyName}
           </p>
           
@@ -571,12 +571,12 @@ export default function DynamicLanding() {
           <div className="bg-white rounded-2xl p-12 shadow-2xl mx-auto border border-gray-200">
             <div className="mb-8">
               <div className="w-20 h-20 bg-orange-500 rounded-full mx-auto mb-6 flex items-center justify-center">
-                <span className="text-gray-900 text-3xl">📅</span>
+                <span className="text-white text-3xl">📅</span>
               </div>
-              <h3 className="text-3xl font-semibold text-gray-900 mb-4">
+              <h3 className="text-3xl font-semibold text-white mb-4">
                 Termin buchen
               </h3>
-              <p className="text-lg text-gray-700 mb-8 max-w-2xl mx-auto">
+              <p className="text-lg text-gray-300 mb-8 max-w-2xl mx-auto">
                 Entdecken Sie die Möglichkeiten eines digitalen Service-Beraters für {landingPage.companyName}. 
                 In einem persönlichen Gespräch zeigen wir Ihnen, wie D-ID Ihre Kundenbetreuung revolutionieren kann.
               </p>
@@ -592,7 +592,7 @@ export default function DynamicLanding() {
               Jetzt kostenloses Beratungsgespräch buchen
             </a>
             
-            <div className="mt-8 text-sm text-gray-600">
+            <div className="mt-8 text-sm text-gray-400">
               <p>✓ 30 Minuten persönliche Beratung</p>
               <p>✓ Individuelle Lösungskonzepte für {landingPage.companyName}</p>
               <p>✓ Sofortige Umsetzungsmöglichkeiten</p>
@@ -603,31 +603,31 @@ export default function DynamicLanding() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">
             <div className="text-center">
               <div className="w-12 h-12 bg-orange-500 rounded-full mx-auto mb-4 flex items-center justify-center">
-                <span className="text-gray-900 text-2xl">⚡</span>
+                <span className="text-white text-2xl">⚡</span>
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Sofortige Implementierung</h3>
-              <p className="text-gray-700">Schnelle Integration in bestehende {landingPage.companyName} Systeme</p>
+              <h3 className="text-xl font-semibold text-white mb-2">Sofortige Implementierung</h3>
+              <p className="text-gray-300">Schnelle Integration in bestehende {landingPage.companyName} Systeme</p>
             </div>
             <div className="text-center">
               <div className="w-12 h-12 bg-orange-500 rounded-full mx-auto mb-4 flex items-center justify-center">
-                <span className="text-gray-900 text-2xl">🎯</span>
+                <span className="text-white text-2xl">🎯</span>
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Maßgeschneidert</h3>
-              <p className="text-gray-700">Individuelle Anpassung an {landingPage.companyName} Bedürfnisse</p>
+              <h3 className="text-xl font-semibold text-white mb-2">Maßgeschneidert</h3>
+              <p className="text-gray-300">Individuelle Anpassung an {landingPage.companyName} Bedürfnisse</p>
             </div>
             <div className="text-center">
               <div className="w-12 h-12 bg-orange-500 rounded-full mx-auto mb-4 flex items-center justify-center">
-                <span className="text-gray-900 text-2xl">📈</span>
+                <span className="text-white text-2xl">📈</span>
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Messbare Erfolge</h3>
-              <p className="text-gray-700">ROI-Tracking und Performance-Analyse</p>
+              <h3 className="text-xl font-semibold text-white mb-2">Messbare Erfolge</h3>
+              <p className="text-gray-300">ROI-Tracking und Performance-Analyse</p>
             </div>
           </div>
         </div>
       </div>
       
       {/* Footer */}
-      <footer className="bg-gray-800 text-gray-900 py-10 px-10 text-center border-t border-gray-300">
+      <footer className="bg-gray-800 text-white py-10 px-10 text-center border-t border-gray-300">
         <div className="max-w-4xl mx-auto">
           {/* Powered by Logo */}
           <div className="mb-6">
@@ -657,7 +657,7 @@ export default function DynamicLanding() {
             {/* Close Button */}
             <Button
               onClick={() => setIsVideoPlaying(false)}
-              className="absolute top-4 right-4 z-10 bg-black bg-opacity-50 hover:bg-opacity-70 text-gray-900 border-0 w-10 h-10 rounded-full flex items-center justify-center"
+              className="absolute top-4 right-4 z-10 bg-black bg-opacity-50 hover:bg-opacity-70 text-white border-0 w-10 h-10 rounded-full flex items-center justify-center"
             >
               <X className="w-5 h-5" />
             </Button>
