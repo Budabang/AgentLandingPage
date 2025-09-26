@@ -468,7 +468,7 @@ export default function DynamicLanding() {
         </div>
         
         {/* Partner Section - simpleshow/D-ID Branding */}
-        <div className="bg-gray-900 rounded-xl p-16 flex items-center justify-center gap-12 shadow-lg mb-20 border border-gray-800">
+        <div style={{backgroundColor: '#f8f9fa'}} className="rounded-xl p-16 flex items-center justify-center gap-12 shadow-lg mb-20 border border-gray-200">
           <div className="flex items-center justify-center">
             <img 
               src={simpleshowLogo} 
@@ -476,7 +476,7 @@ export default function DynamicLanding() {
               className="h-16 w-auto object-contain"
             />
           </div>
-          <span className="text-4xl text-gray-500 font-light">×</span>
+          <span className="text-4xl text-gray-600 font-light">×</span>
           <div className="flex items-center justify-center">
             {landingPage.logoUrl && (
               <img 
