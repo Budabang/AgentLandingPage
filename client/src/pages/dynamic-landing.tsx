@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { type LandingPage } from '@shared/schema';
 import { X } from 'lucide-react';
 import simpleshowLogo from '@assets/logo_simpleshow_D-ID_V2_1758761504859.png';
+import aiAvatarBg from '@assets/lukasdertester_hnliches_Bild._Es_geht_um_AI_Avatare_--ar_21_-_039b4986-77e9-421a-bc33-342a9acecc2b_0_1758849640090.png';
 
 export default function DynamicLanding() {
   const { slug } = useParams<{ slug: string }>();
@@ -281,19 +282,19 @@ export default function DynamicLanding() {
         </div>
       </div>
       
-      {/* Hero Section - With Background Image */}
+      {/* Hero Section - AI Avatar Background */}
       <div 
         className="py-24 px-10 text-center relative overflow-hidden"
         style={{
-          background: `linear-gradient(135deg, rgba(248, 249, 250, 0.95) 0%, rgba(240, 242, 247, 0.95) 100%), 
-                      url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:%23f8f9fa"/><stop offset="100%" style="stop-color:%23e9ecef"/></linearGradient></defs><rect width="1200" height="800" fill="url(%23bg)"/></svg>')`,
+          backgroundImage: `url(${aiAvatarBg})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
-          minHeight: '400px'
+          backgroundRepeat: 'no-repeat',
+          minHeight: '500px'
         }}
       >
         {/* Dark overlay for better text contrast */}
-        <div className="absolute inset-0 bg-black bg-opacity-50"></div>
+        <div className="absolute inset-0 bg-black bg-opacity-60"></div>
         <div className="relative z-10">
           <h1 className="text-6xl text-white font-light mb-5 tracking-tight drop-shadow-lg">
             {landingPage.companyName} Service-Berater
