@@ -68,9 +68,13 @@ export class MemStorage implements IStorage {
     const landingPage: LandingPage = {
       ...insertLandingPage,
       id,
-      logoUrl: null, // Will be set by logo extraction
+      logoUrl: insertLandingPage.logoUrl || null,
+      generatedLogoUrl: insertLandingPage.generatedLogoUrl || null,
+      logoSource: insertLandingPage.logoSource || 'extracted',
       companyWebsite: insertLandingPage.companyWebsite || null,
       thumbnailUrl: insertLandingPage.thumbnailUrl || null,
+      videoUrl: insertLandingPage.videoUrl || null,
+      meetingLink: insertLandingPage.meetingLink || '',
       isActive: true,
       createdAt: new Date(),
       updatedAt: new Date(),

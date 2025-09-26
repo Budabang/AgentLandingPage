@@ -13,7 +13,9 @@ export const landingPages = pgTable("landing_pages", {
   slug: varchar("slug", { length: 100 }).notNull().unique(),
   companyName: text("company_name").notNull(),
   companyWebsite: text("company_website"),
-  logoUrl: text("logo_url"), // Auto-extracted from website
+  logoUrl: text("logo_url"), // Auto-extracted from website or generated
+  generatedLogoUrl: text("generated_logo_url"), // AI-generated logo from DALL-E 3
+  logoSource: varchar("logo_source", { length: 50 }).default("extracted"), // 'extracted', 'generated', 'manual'
   thumbnailUrl: text("thumbnail_url"), // Video thumbnail for agent activation
   videoUrl: text("video_url"), // D-ID video URL to play instead of agent
   embedCode: text("embed_code").notNull(),
@@ -32,6 +34,9 @@ export const insertLandingPageSchema = createInsertSchema(landingPages).pick({
   slug: true,
   companyName: true,
   companyWebsite: true,
+  logoUrl: true,
+  generatedLogoUrl: true,
+  logoSource: true,
   thumbnailUrl: true,
   videoUrl: true,
   embedCode: true,
