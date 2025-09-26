@@ -195,8 +195,18 @@ export default function Dashboard() {
                       placeholder="https://www.firma.de oder firma.de"
                       {...form.register('companyWebsite')}
                     />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="logoFile">Firmen-Logo Upload *</Label>
+                    <Input
+                      id="logoFile"
+                      type="file"
+                      accept="image/*"
+                      className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100"
+                    />
                     <p className="text-sm text-gray-500 mt-1">
-                      Logo wird automatisch von der Website extrahiert
+                      Laden Sie Ihr Firmen-Logo hoch (PNG, JPG, SVG empfohlen)
                     </p>
                   </div>
                   
