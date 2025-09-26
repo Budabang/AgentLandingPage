@@ -71,6 +71,7 @@ export class MemStorage implements IStorage {
       logoUrl: null, // Will be set by logo extraction
       companyWebsite: insertLandingPage.companyWebsite || null,
       thumbnailUrl: insertLandingPage.thumbnailUrl || null,
+      videoUrl: insertLandingPage.videoUrl || null,
       isActive: true,
       createdAt: new Date(),
       updatedAt: new Date(),
