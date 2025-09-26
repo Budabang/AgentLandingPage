@@ -494,7 +494,7 @@ export default function DynamicLanding() {
               <img 
                 src={landingPage.logoUrl} 
                 alt={`${landingPage.companyName} Logo`}
-                className="h-12 w-auto object-contain"
+                className="h-24 w-auto object-contain"
               />
             )}
           </div>
