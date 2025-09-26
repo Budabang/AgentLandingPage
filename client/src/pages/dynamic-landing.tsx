@@ -287,7 +287,7 @@ export default function DynamicLanding() {
           <h1 className="text-6xl text-gray-900 font-light mb-5 tracking-tight drop-shadow-lg">
             {landingPage.companyName} Service-Berater
           </h1>
-          <p className="text-2xl opacity-90 font-light">
+          <p className="text-2xl text-gray-700 font-light">
             Ihr digitaler Assistent für alle {landingPage.companyName}-Services - Powered by D-ID
             <span className="text-orange-500 font-bold"> •</span>
           </p>
@@ -627,7 +627,7 @@ export default function DynamicLanding() {
       </div>
       
       {/* Footer */}
-      <footer className="bg-gray-800 text-white py-10 px-10 text-center border-t border-gray-300">
+      <footer className="bg-black text-white py-10 px-10 text-center border-t border-gray-800">
         <div className="max-w-4xl mx-auto">
           {/* Powered by Logo */}
           <div className="mb-6">
