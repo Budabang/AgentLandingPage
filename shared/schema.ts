@@ -32,6 +32,7 @@ export const insertLandingPageSchema = createInsertSchema(landingPages).pick({
   slug: true,
   companyName: true,
   companyWebsite: true,
+  logoUrl: true,
   thumbnailUrl: true,
   videoUrl: true,
   embedCode: true,

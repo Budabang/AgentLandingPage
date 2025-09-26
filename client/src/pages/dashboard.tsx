@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,7 @@ export default function Dashboard() {
   const queryClient = useQueryClient();
   const [isCreating, setIsCreating] = useState(false);
   const [editingPage, setEditingPage] = useState<LandingPage | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: landingPages, isLoading } = useQuery<LandingPage[]>({
     queryKey: ['/api/landing-pages'],
@@ -99,11 +100,68 @@ export default function Dashboard() {
     },
   });
 
-  const onSubmit = (data: InsertLandingPage) => {
-    if (editingPage) {
-      updateMutation.mutate({ id: editingPage.id, data });
-    } else {
-      createMutation.mutate(data);
+  const uploadLogo = async (file: File): Promise<string> => {
+    const formData = new FormData();
+    formData.append('logo', file);
+    
+    const response = await fetch('/api/upload-logo', {
+      method: 'POST',
+      body: formData,
+    });
+    
+    if (!response.ok) {
+      throw new Error('Logo upload failed');
+    }
+    
+    const result = await response.json();
+    return result.logoUrl;
+  };
+
+  const onSubmit = async (data: InsertLandingPage) => {
+    try {
+      // Check if a file is selected
+      const file = fileInputRef.current?.files?.[0];
+      
+      // Build dataToSubmit object carefully to avoid empty string issues
+      const dataToSubmit: Partial<InsertLandingPage> = {
+        slug: data.slug,
+        companyName: data.companyName,
+        companyWebsite: data.companyWebsite,
+        thumbnailUrl: data.thumbnailUrl,
+        videoUrl: data.videoUrl,
+        embedCode: data.embedCode,
+        meetingLink: data.meetingLink,
+      };
+      
+      if (file) {
+        // Upload the logo first
+        const logoUrl = await uploadLogo(file);
+        dataToSubmit.logoUrl = logoUrl;
+      } else if (editingPage) {
+        // When editing without new file, preserve existing logo
+        dataToSubmit.logoUrl = editingPage.logoUrl;
+      }
+      
+      if (editingPage) {
+        updateMutation.mutate({ id: editingPage.id, data: dataToSubmit as InsertLandingPage });
+      } else {
+        // For new landing pages, require a logo
+        if (!file) {
+          toast({
+            title: "Fehler",
+            description: "Bitte laden Sie ein Logo hoch",
+            variant: "destructive",
+          });
+          return;
+        }
+        createMutation.mutate(dataToSubmit as InsertLandingPage);
+      }
+    } catch (error) {
+      toast({
+        title: "Fehler",
+        description: "Logo-Upload fehlgeschlagen",
+        variant: "destructive",
+      });
     }
   };
 
@@ -203,6 +261,7 @@ export default function Dashboard() {
                       id="logoFile"
                       type="file"
                       accept="image/*"
+                      ref={fileInputRef}
                       className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100"
                     />
                     <p className="text-sm text-gray-500 mt-1">
