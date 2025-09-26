@@ -8,6 +8,160 @@ import { X } from 'lucide-react';
 import simpleshowLogo from '@assets/logo_simpleshow_D-ID_V2_1758761504859.png';
 import aiAvatarBg from '@assets/lukasdertester_hnliches_Bild._Es_geht_um_AI_Avatare_--ar_21_-_039b4986-77e9-421a-bc33-342a9acecc2b_0_1758849640090.png';
 
+// KAM Template - kurze, knackige Landing Page für Key Account Manager
+function renderKAMTemplate(
+  landingPage: LandingPage, 
+  isVideoPlaying: boolean, 
+  setIsVideoPlaying: (playing: boolean) => void,
+  activateAgent: () => void
+) {
+  return (
+    <div className="min-h-screen bg-gray-950 text-white">
+      {/* Compact Header */}
+      <div className="bg-gray-900 border-b border-gray-800 py-3 px-4">
+        <div className="max-w-4xl mx-auto flex items-center justify-between">
+          <div className="flex items-center space-x-4">
+            {landingPage.logoUrl && (
+              <img 
+                src={landingPage.logoUrl} 
+                alt="D-ID Logo" 
+                className="h-8 object-contain"
+              />
+            )}
+            <span className="font-semibold text-orange-400">Key Account Manager</span>
+          </div>
+          <Button
+            onClick={() => window.open(landingPage.meetingLink, '_blank')}
+            className="bg-orange-500 hover:bg-orange-600 text-black font-bold px-4 py-2 text-sm"
+            data-testid="button-meeting"
+          >
+            Meeting buchen
+          </Button>
+        </div>
+      </div>
+
+      {/* Main KAM Section */}
+      <div className="py-16 px-4">
+        <div className="max-w-4xl mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            
+            {/* Left: KAM Info */}
+            <div className="space-y-6">
+              <div>
+                <h1 className="text-4xl font-bold text-white mb-2">
+                  {landingPage.kamName}
+                </h1>
+                <h2 className="text-xl text-orange-400 mb-4">
+                  {landingPage.kamPosition}
+                </h2>
+                {landingPage.kamDescription && (
+                  <p className="text-gray-300 text-lg leading-relaxed">
+                    {landingPage.kamDescription}
+                  </p>
+                )}
+              </div>
+              
+              <div className="flex flex-col space-y-4">
+                <Button
+                  onClick={() => window.open(landingPage.meetingLink, '_blank')}
+                  className="bg-orange-500 hover:bg-orange-600 text-black font-bold py-3 px-6 text-lg w-full lg:w-auto"
+                  data-testid="button-meeting-main"
+                >
+                  🗓️ Direkt Meeting buchen
+                </Button>
+                
+                {landingPage.linkedinUrl && (
+                  <Button
+                    onClick={() => window.open(landingPage.linkedinUrl!, '_blank')}
+                    variant="outline"
+                    className="border-gray-600 text-white hover:bg-gray-800 py-3 px-6 w-full lg:w-auto"
+                    data-testid="button-linkedin"
+                  >
+                    💼 LinkedIn Profil
+                  </Button>
+                )}
+                
+                <Button
+                  onClick={activateAgent}
+                  variant="outline"
+                  className="border-orange-500 text-orange-400 hover:bg-orange-500 hover:text-black py-3 px-6 w-full lg:w-auto"
+                  data-testid="button-chat"
+                >
+                  💬 KI-Chat starten
+                </Button>
+              </div>
+            </div>
+
+            {/* Right: Video/Thumbnail */}
+            <div className="relative">
+              {isVideoPlaying && landingPage.videoUrl ? (
+                <div className="relative">
+                  <video
+                    src={landingPage.videoUrl}
+                    controls
+                    autoPlay
+                    className="w-full rounded-xl shadow-2xl"
+                    data-testid="video-player"
+                  />
+                  <Button
+                    onClick={() => setIsVideoPlaying(false)}
+                    variant="outline"
+                    size="sm"
+                    className="absolute top-4 right-4 bg-black/50 border-white/20 text-white hover:bg-black/70"
+                    data-testid="button-close-video"
+                  >
+                    <X className="w-4 h-4" />
+                  </Button>
+                </div>
+              ) : landingPage.thumbnailUrl ? (
+                <div
+                  className="cursor-pointer group relative"
+                  onClick={() => {
+                    if (landingPage.videoUrl) {
+                      setIsVideoPlaying(true);
+                    } else {
+                      activateAgent();
+                    }
+                  }}
+                  data-testid="video-thumbnail"
+                >
+                  <img 
+                    src={landingPage.thumbnailUrl} 
+                    alt={`${landingPage.kamName} Vorstellung`}
+                    className="w-full rounded-xl shadow-2xl object-cover transition-transform group-hover:scale-105"
+                    style={{ aspectRatio: '16/9' }}
+                  />
+                  <div className="absolute inset-0 bg-black/30 rounded-xl flex items-center justify-center group-hover:bg-black/40 transition-all">
+                    <div className="bg-orange-500 text-black p-4 rounded-full shadow-lg group-hover:scale-110 transition-transform">
+                      <span className="text-2xl">▶️</span>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-gray-800 rounded-xl p-12 text-center">
+                  <div className="text-6xl mb-4">👋</div>
+                  <h3 className="text-xl font-semibold">Persönliche Vorstellung</h3>
+                  <p className="text-gray-400 mt-2">Video wird bald verfügbar sein</p>
+                </div>
+              )}
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <div className="bg-gray-900 border-t border-gray-800 py-6 px-4 text-center">
+        <div className="max-w-4xl mx-auto">
+          <p className="text-gray-400">
+            Powered by <span className="text-orange-400 font-semibold">simpleshow × D-ID</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function DynamicLanding() {
   const { slug } = useParams<{ slug: string }>();
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
@@ -22,6 +176,45 @@ export default function DynamicLanding() {
       return response.json();
     },
   });
+
+  // Function to activate the D-ID agent by clicking its button
+  const activateAgent = () => {
+    // Find and click the actual D-ID agent button/trigger
+    const didWidget = document.querySelector('[data-name="did-agent"]');
+    if (didWidget) {
+      // Try multiple selectors to find the clickable element
+      const possibleButtons = [
+        'button',
+        '[role="button"]',
+        '.agent-button',
+        '.chat-button',
+        '.start-button',
+        '.launcher',
+        '.trigger'
+      ];
+      
+      let clicked = false;
+      
+      for (const selector of possibleButtons) {
+        const elements = didWidget.querySelectorAll(selector);
+        elements.forEach(element => {
+          if (!clicked && element instanceof HTMLElement) {
+            element.click();
+            clicked = true;
+          }
+        });
+        if (clicked) break;
+      }
+      
+      // If no button found, try clicking the widget itself
+      if (!clicked && didWidget instanceof HTMLElement) {
+        didWidget.click();
+      }
+      
+      // Show the agent immediately
+      didWidget.classList.add('agent-activated');
+    }
+  };
 
   useEffect(() => {
     if (!landingPage?.embedCode) return;
@@ -263,6 +456,12 @@ export default function DynamicLanding() {
     );
   }
 
+  // Render KAM template if templateType is 'kam'
+  if (landingPage.templateType === 'kam') {
+    return renderKAMTemplate(landingPage, isVideoPlaying, setIsVideoPlaying, activateAgent);
+  }
+
+  // Default customer template
   return (
     <div className="min-h-screen bg-gray-950 text-white">
       {/* Top Banner */}
