@@ -34,38 +34,32 @@ export const insertUserSchema = createInsertSchema(users).pick({
   password: true,
 });
 
-// Base schema for both types
-const baseLandingPageSchema = z.object({
+// Unified schema for all landing pages with conditional validation
+export const insertLandingPageSchema = z.object({
   slug: z.string().min(1, "Slug is required"),
   templateType: z.enum(["customer", "kam"]).default("customer"),
-  embedCode: z.string().min(1, "Embed code is required"),
-  meetingLink: z.string().url("Please enter a valid meeting link").min(1, "Meeting link is required"),
-  thumbnailUrl: z.string().optional(),
-  videoUrl: z.string().optional(),
-});
-
-// Customer landing page schema
-export const insertCustomerLandingPageSchema = baseLandingPageSchema.extend({
   companyName: z.string().min(1, "Company name is required"),
   companyWebsite: z.string().optional(),
   logoUrl: z.string().url("Please enter a valid URL for the logo").min(1, "Logo URL is required"),
-});
-
-// KAM landing page schema
-export const insertKamLandingPageSchema = baseLandingPageSchema.extend({
-  companyName: z.literal("D-ID").default("D-ID"), // Always D-ID for KAM pages
-  logoUrl: z.string().url("Please enter a valid URL for the D-ID logo").min(1, "Logo URL is required"),
-  kamName: z.string().min(1, "KAM name is required"),
-  kamPosition: z.string().min(1, "Position is required"),
+  thumbnailUrl: z.string().optional(),
+  videoUrl: z.string().optional(),
+  embedCode: z.string().min(1, "Embed code is required"),
+  meetingLink: z.string().url("Please enter a valid meeting link").min(1, "Meeting link is required"),
+  // KAM-specific fields (optional for backward compatibility)
+  kamName: z.string().optional(),
+  kamPosition: z.string().optional(),
   kamDescription: z.string().optional(),
-  linkedinUrl: z.string().url("Please enter a valid LinkedIn URL").optional(),
+  linkedinUrl: z.string().url("Please enter a valid LinkedIn URL").optional().or(z.literal("")),
+}).refine((data) => {
+  // Validate KAM-specific fields when templateType is "kam"
+  if (data.templateType === "kam") {
+    return data.kamName && data.kamName.length > 0 && 
+           data.kamPosition && data.kamPosition.length > 0;
+  }
+  return true;
+}, {
+  message: "KAM name and position are required for KAM landing pages",
 });
-
-// Union schema for all landing pages
-export const insertLandingPageSchema = z.discriminatedUnion("templateType", [
-  insertCustomerLandingPageSchema.extend({ templateType: z.literal("customer") }),
-  insertKamLandingPageSchema.extend({ templateType: z.literal("kam") })
-]);
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;

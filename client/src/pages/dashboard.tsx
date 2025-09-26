@@ -26,6 +26,7 @@ export default function Dashboard() {
     resolver: zodResolver(insertLandingPageSchema),
     defaultValues: {
       slug: '',
+      templateType: 'customer',
       companyName: '',
       companyWebsite: '',
       logoUrl: '',
@@ -33,6 +34,10 @@ export default function Dashboard() {
       videoUrl: '',
       embedCode: '',
       meetingLink: '',
+      kamName: '',
+      kamPosition: '',
+      kamDescription: '',
+      linkedinUrl: '',
     },
   });
 
@@ -133,6 +138,7 @@ export default function Dashboard() {
     setIsCreating(true);
     form.reset({
       slug: page.slug,
+      templateType: (page.templateType as 'customer' | 'kam') || 'customer',
       companyName: page.companyName,
       companyWebsite: page.companyWebsite || '',
       logoUrl: page.logoUrl || '',
@@ -140,6 +146,10 @@ export default function Dashboard() {
       videoUrl: page.videoUrl || '',
       embedCode: page.embedCode,
       meetingLink: page.meetingLink || '',
+      kamName: page.kamName || '',
+      kamPosition: page.kamPosition || '',
+      kamDescription: page.kamDescription || '',
+      linkedinUrl: page.linkedinUrl || '',
     });
   };
 
@@ -188,12 +198,57 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                {/* Template Selection */}
+                <div className="mb-6 p-4 bg-gray-50 rounded-lg">
+                  <Label htmlFor="templateType" className="text-lg font-semibold">Template-Typ auswählen *</Label>
+                  <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div 
+                      className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                        form.watch('templateType') === 'customer' 
+                          ? 'border-orange-500 bg-orange-50' 
+                          : 'border-gray-200 hover:border-gray-300'
+                      }`}
+                      onClick={() => form.setValue('templateType', 'customer')}
+                    >
+                      <input
+                        type="radio"
+                        value="customer"
+                        {...form.register('templateType')}
+                        className="sr-only"
+                      />
+                      <h3 className="font-semibold text-gray-900">Kunden Landing Page</h3>
+                      <p className="text-sm text-gray-600 mt-1">
+                        Für Ihre Kunden mit deren Branding und Informationen
+                      </p>
+                    </div>
+                    <div 
+                      className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                        form.watch('templateType') === 'kam' 
+                          ? 'border-orange-500 bg-orange-50' 
+                          : 'border-gray-200 hover:border-gray-300'
+                      }`}
+                      onClick={() => form.setValue('templateType', 'kam')}
+                    >
+                      <input
+                        type="radio"
+                        value="kam"
+                        {...form.register('templateType')}
+                        className="sr-only"
+                      />
+                      <h3 className="font-semibold text-gray-900">KAM Landing Page</h3>
+                      <p className="text-sm text-gray-600 mt-1">
+                        Für D-ID Key Account Manager - persönliche Vorstellung
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <Label htmlFor="slug">URL-Slug *</Label>
                     <Input
                       id="slug"
-                      placeholder="z.B. mein-unternehmen"
+                      placeholder={form.watch('templateType') === 'kam' ? 'z.B. john-doe-kam' : 'z.B. mein-unternehmen'}
                       {...form.register('slug')}
                     />
                     <p className="text-sm text-gray-500 mt-1">
@@ -201,35 +256,94 @@ export default function Dashboard() {
                     </p>
                   </div>
                   
-                  <div>
-                    <Label htmlFor="companyName">Firmenname *</Label>
-                    <Input
-                      id="companyName"
-                      placeholder="z.B. Mein Unternehmen GmbH"
-                      {...form.register('companyName')}
-                    />
-                  </div>
-                  
-                  <div>
-                    <Label htmlFor="companyWebsite">Firmen-Website</Label>
-                    <Input
-                      id="companyWebsite"
-                      placeholder="https://www.firma.de oder firma.de"
-                      {...form.register('companyWebsite')}
-                    />
-                  </div>
-                  
-                  <div>
-                    <Label htmlFor="logoUrl">Firmen-Logo URL *</Label>
-                    <Input
-                      id="logoUrl"
-                      placeholder="https://example.com/logo.png"
-                      {...form.register('logoUrl')}
-                    />
-                    <p className="text-sm text-gray-500 mt-1">
-                      URL zum Firmen-Logo (PNG, JPG, SVG empfohlen)
-                    </p>
-                  </div>
+                  {/* Conditional fields based on template type */}
+                  {form.watch('templateType') === 'customer' ? (
+                    <>
+                      <div>
+                        <Label htmlFor="companyName">Firmenname *</Label>
+                        <Input
+                          id="companyName"
+                          placeholder="z.B. Mein Unternehmen GmbH"
+                          {...form.register('companyName')}
+                        />
+                      </div>
+                      
+                      <div>
+                        <Label htmlFor="companyWebsite">Firmen-Website</Label>
+                        <Input
+                          id="companyWebsite"
+                          placeholder="https://www.firma.de oder firma.de"
+                          {...form.register('companyWebsite')}
+                        />
+                      </div>
+                      
+                      <div>
+                        <Label htmlFor="logoUrl">Firmen-Logo URL *</Label>
+                        <Input
+                          id="logoUrl"
+                          placeholder="https://example.com/logo.png"
+                          {...form.register('logoUrl')}
+                        />
+                        <p className="text-sm text-gray-500 mt-1">
+                          URL zum Firmen-Logo (PNG, JPG, SVG empfohlen)
+                        </p>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div>
+                        <Label htmlFor="kamName">Ihr Name *</Label>
+                        <Input
+                          id="kamName"
+                          placeholder="z.B. John Doe"
+                          {...form.register('kamName')}
+                        />
+                      </div>
+                      
+                      <div>
+                        <Label htmlFor="kamPosition">Position *</Label>
+                        <Input
+                          id="kamPosition"
+                          placeholder="z.B. Senior Key Account Manager"
+                          {...form.register('kamPosition')}
+                        />
+                      </div>
+                      
+                      <div>
+                        <Label htmlFor="logoUrl">D-ID Logo URL *</Label>
+                        <Input
+                          id="logoUrl"
+                          placeholder="https://d-id.com/logo.png"
+                          {...form.register('logoUrl')}
+                        />
+                        <p className="text-sm text-gray-500 mt-1">
+                          URL zum D-ID Logo (PNG, JPG, SVG empfohlen)
+                        </p>
+                      </div>
+                      
+                      <div>
+                        <Label htmlFor="linkedinUrl">LinkedIn Profil</Label>
+                        <Input
+                          id="linkedinUrl"
+                          placeholder="https://linkedin.com/in/ihr-profil"
+                          {...form.register('linkedinUrl')}
+                        />
+                      </div>
+                      
+                      <div className="md:col-span-2">
+                        <Label htmlFor="kamDescription">Kurze Beschreibung</Label>
+                        <Textarea
+                          id="kamDescription"
+                          placeholder="Erzählen Sie kurz über sich und Ihre Expertise..."
+                          className="min-h-[80px]"
+                          {...form.register('kamDescription')}
+                        />
+                        <p className="text-sm text-gray-500 mt-1">
+                          Optional: Persönliche Beschreibung für Ihre KAM Landing Page
+                        </p>
+                      </div>
+                    </>
+                  )}
                   
                   <div>
                     <Label htmlFor="thumbnailUrl">Video-Thumbnail URL</Label>
@@ -320,8 +434,19 @@ export default function Dashboard() {
                 <CardHeader>
                   <div className="flex items-start justify-between">
                     <div>
-                      <CardTitle className="text-lg">{page.companyName}</CardTitle>
-                      <CardDescription>/{page.slug}</CardDescription>
+                      <CardTitle className="text-lg">
+                        {page.templateType === 'kam' ? `${page.kamName || page.companyName}` : page.companyName}
+                      </CardTitle>
+                      <CardDescription>
+                        /{page.slug}
+                        <span className={`ml-2 px-2 py-1 text-xs rounded-full ${
+                          page.templateType === 'kam' 
+                            ? 'bg-blue-100 text-blue-800' 
+                            : 'bg-green-100 text-green-800'
+                        }`}>
+                          {page.templateType === 'kam' ? 'KAM' : 'Kunde'}
+                        </span>
+                      </CardDescription>
                     </div>
                     <div className="flex gap-2">
                       <Button
