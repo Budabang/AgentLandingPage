@@ -4,7 +4,6 @@ import { storage } from "./storage";
 import { insertLandingPageSchema } from "@shared/schema";
 import { z } from "zod";
 import { LogoExtractor } from "./logoExtractor";
-import { LogoGenerator } from "./logoGenerator";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -44,43 +43,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         validatedData.embedCode = validatedData.embedCode.replace(/\\"/g, '"');
       }
       
-      // Handle logo from form data or extract/generate as fallback
-      let logoUrl = validatedData.logoUrl || null;
-      let generatedLogoUrl = validatedData.generatedLogoUrl || null;
-      let logoSource = validatedData.logoSource || 'extracted';
-      
-      // Only attempt extraction/generation if no logo data provided
-      if (!logoUrl && !generatedLogoUrl && validatedData.companyWebsite) {
+      // Extract logo from company website if provided
+      let logoUrl = null;
+      if (validatedData.companyWebsite) {
         try {
           const logoResult = await LogoExtractor.extractLogo(validatedData.companyWebsite, validatedData.companyName);
           logoUrl = logoResult.logoUrl;
           console.log(`Logo extracted for ${validatedData.companyName}: ${logoUrl} (source: ${logoResult.source})`);
         } catch (error) {
           console.error("Logo extraction failed:", error);
-          // Fall back to AI generation
-          try {
-            const logoGenerator = new LogoGenerator();
-            const aiResult = await logoGenerator.generateLogo(validatedData.companyName);
-            generatedLogoUrl = aiResult.logoUrl;
-            logoUrl = aiResult.logoUrl; // Use generated as primary
-            logoSource = 'generated';
-            console.log(`AI logo generated as fallback for ${validatedData.companyName}: ${generatedLogoUrl}`);
-          } catch (aiError) {
-            console.error("AI logo generation also failed:", aiError);
-            // Continue without logo
-          }
-        }
-      } else if (!logoUrl && !generatedLogoUrl) {
-        // No website and no existing logo data, try to generate logo with AI
-        try {
-          const logoGenerator = new LogoGenerator();
-          const aiResult = await logoGenerator.generateLogo(validatedData.companyName);
-          generatedLogoUrl = aiResult.logoUrl;
-          logoUrl = aiResult.logoUrl;
-          logoSource = 'generated';
-          console.log(`AI logo generated for ${validatedData.companyName}: ${generatedLogoUrl}`);
-        } catch (error) {
-          console.error("AI logo generation failed:", error);
           // Continue without logo
         }
       }
@@ -91,12 +62,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Slug already exists" });
       }
       
-      // Create landing page with extracted/generated logo
+      // Create landing page with extracted logo
       const dataWithLogo = {
         ...validatedData,
-        logoUrl,
-        generatedLogoUrl,
-        logoSource
+        logoUrl
       };
       
       const landingPage = await storage.createLandingPage(dataWithLogo);
@@ -120,17 +89,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         updates.embedCode = updates.embedCode.replace(/\\"/g, '"');
       }
       
-      // Handle logo updates from form data or extract if website changed
-      if (updates.generatedLogoUrl || updates.logoSource) {
-        // Form provided logo data, use it
-        console.log(`Logo updated from form: ${updates.logoUrl || updates.generatedLogoUrl} (source: ${updates.logoSource})`);
-      } else if (updates.companyWebsite) {
-        // Website was updated, try extraction
+      // Extract logo if company website was updated
+      if (updates.companyWebsite) {
         try {
           const logoResult = await LogoExtractor.extractLogo(updates.companyWebsite, updates.companyName);
           updates.logoUrl = logoResult.logoUrl;
-          updates.logoSource = 'extracted';
-          console.log(`Logo updated via extraction: ${updates.logoUrl} (source: ${logoResult.source})`);
+          console.log(`Logo updated: ${updates.logoUrl} (source: ${logoResult.source})`);
         } catch (error) {
           console.error("Logo extraction failed during update:", error);
           // Continue without updating logo
@@ -163,60 +127,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting landing page:", error);
       res.status(500).json({ message: "Failed to delete landing page" });
-    }
-  });
-
-  // Logo Generation API
-  const logoGenerator = new LogoGenerator();
-
-  app.post('/api/generate-logo', async (req, res) => {
-    try {
-      const { companyName, industry, style } = req.body;
-      
-      if (!companyName) {
-        return res.status(400).json({ message: "Company name is required" });
-      }
-
-      const result = await logoGenerator.generateLogo(companyName, industry, style);
-      res.json(result);
-    } catch (error) {
-      console.error("Error generating logo:", error);
-      const message = error instanceof Error ? error.message : 'Unknown error';
-      res.status(500).json({ message: `Failed to generate logo: ${message}` });
-    }
-  });
-
-  app.post('/api/generate-logo/variations', async (req, res) => {
-    try {
-      const { companyName, industry, count = 3 } = req.body;
-      
-      if (!companyName) {
-        return res.status(400).json({ message: "Company name is required" });
-      }
-
-      const results = await logoGenerator.generateVariations(companyName, count, industry);
-      res.json({ variations: results });
-    } catch (error) {
-      console.error("Error generating logo variations:", error);
-      const message = error instanceof Error ? error.message : 'Unknown error';
-      res.status(500).json({ message: `Failed to generate logo variations: ${message}` });
-    }
-  });
-
-  app.post('/api/generate-logo/industry', async (req, res) => {
-    try {
-      const { companyName, industry } = req.body;
-      
-      if (!companyName || !industry) {
-        return res.status(400).json({ message: "Company name and industry are required" });
-      }
-
-      const result = await logoGenerator.generateIndustryLogo(companyName, industry);
-      res.json(result);
-    } catch (error) {
-      console.error("Error generating industry logo:", error);
-      const message = error instanceof Error ? error.message : 'Unknown error';
-      res.status(500).json({ message: `Failed to generate industry logo: ${message}` });
     }
   });
 

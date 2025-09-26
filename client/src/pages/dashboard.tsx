@@ -17,7 +17,6 @@ export default function Dashboard() {
   const queryClient = useQueryClient();
   const [isCreating, setIsCreating] = useState(false);
   const [editingPage, setEditingPage] = useState<LandingPage | null>(null);
-  const [generatedLogo, setGeneratedLogo] = useState<{ logoUrl: string; prompt: string } | null>(null);
 
   const { data: landingPages, isLoading } = useQuery<LandingPage[]>({
     queryKey: ['/api/landing-pages'],
@@ -47,7 +46,6 @@ export default function Dashboard() {
         description: "Landing Page wurde erfolgreich erstellt!",
       });
       setIsCreating(false);
-      setGeneratedLogo(null); // Clear generated logo state
       form.reset();
     },
     onError: (error: any) => {
@@ -70,7 +68,6 @@ export default function Dashboard() {
         description: "Landing Page wurde erfolgreich aktualisiert!",
       });
       setEditingPage(null);
-      setGeneratedLogo(null); // Clear generated logo state
       form.reset();
     },
     onError: (error: any) => {
@@ -102,65 +99,21 @@ export default function Dashboard() {
     },
   });
 
-  const generateLogoMutation = useMutation({
-    mutationFn: async (data: { companyName: string; industry?: string; style?: string }): Promise<{ logoUrl: string; prompt: string }> => {
-      const response = await apiRequest('POST', '/api/generate-logo', data);
-      return response.json();
-    },
-    onSuccess: (result: { logoUrl: string; prompt: string }) => {
-      toast({
-        title: "Logo generiert!",
-        description: "KI-Logo wurde erfolgreich erstellt. Wird beim Speichern verwendet.",
-      });
-      // Store the generated logo URL for form submission
-      setGeneratedLogo(result);
-      console.log('Generated logo:', result.logoUrl);
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Logo-Generierung fehlgeschlagen",
-        description: error.message || "Fehler beim Generieren des Logos mit KI",
-        variant: "destructive",
-      });
-    },
-  });
-
   const onSubmit = (data: InsertLandingPage) => {
-    // Include generated logo data if available
-    const submitData = {
-      ...data,
-      ...(generatedLogo && {
-        generatedLogoUrl: generatedLogo.logoUrl,
-        logoSource: 'generated' as const
-      })
-    };
-
     if (editingPage) {
-      updateMutation.mutate({ id: editingPage.id, data: submitData });
+      updateMutation.mutate({ id: editingPage.id, data });
     } else {
-      createMutation.mutate(submitData);
+      createMutation.mutate(data);
     }
   };
 
   const handleEdit = (page: LandingPage) => {
     setEditingPage(page);
     setIsCreating(true);
-    
-    // Set generated logo state if page has one
-    if (page.generatedLogoUrl && page.logoSource === 'generated') {
-      setGeneratedLogo({
-        logoUrl: page.generatedLogoUrl,
-        prompt: `Logo for ${page.companyName}` // Reconstruct basic prompt since we don't store it
-      });
-    }
-    
     form.reset({
       slug: page.slug,
       companyName: page.companyName,
       companyWebsite: page.companyWebsite || '',
-      logoUrl: page.logoUrl || '',
-      generatedLogoUrl: page.generatedLogoUrl || '',
-      logoSource: page.logoSource || 'extracted',
       thumbnailUrl: page.thumbnailUrl || '',
       videoUrl: page.videoUrl || '',
       embedCode: page.embedCode,
@@ -171,25 +124,7 @@ export default function Dashboard() {
   const handleCancelEdit = () => {
     setEditingPage(null);
     setIsCreating(false);
-    setGeneratedLogo(null);
     form.reset();
-  };
-
-  const generateLogoForForm = async () => {
-    const companyName = form.getValues('companyName');
-    if (!companyName) {
-      toast({
-        title: "Firmenname erforderlich",
-        description: "Bitte geben Sie zuerst einen Firmennamen ein.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    generateLogoMutation.mutate({ 
-      companyName,
-      style: 'modern' // Default style
-    });
   };
 
   const handleDelete = (id: number) => {
@@ -260,46 +195,9 @@ export default function Dashboard() {
                       placeholder="https://www.firma.de oder firma.de"
                       {...form.register('companyWebsite')}
                     />
-                    <div className="space-y-2 mt-2">
-                      <div className="flex items-center gap-2">
-                        <p className="text-sm text-gray-500">
-                          Logo wird automatisch von der Website extrahiert
-                        </p>
-                        <span className="text-gray-400">oder</span>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => generateLogoForForm()}
-                          disabled={!form.watch('companyName') || generateLogoMutation.isPending}
-                          data-testid="button-generate-logo"
-                        >
-                          {generateLogoMutation.isPending ? 'Generiere...' : 'Logo mit KI generieren'}
-                        </Button>
-                      </div>
-                      {generatedLogo && (
-                        <div className="flex items-center gap-2 p-2 bg-green-50 border border-green-200 rounded">
-                          <img 
-                            src={generatedLogo.logoUrl} 
-                            alt="Generated Logo Preview" 
-                            className="w-12 h-12 object-contain"
-                          />
-                          <div className="flex-1">
-                            <p className="text-sm font-medium text-green-800">KI-Logo generiert</p>
-                            <p className="text-xs text-green-600">Wird beim Speichern automatisch verwendet</p>
-                          </div>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setGeneratedLogo(null)}
-                            className="text-green-700 hover:text-green-900"
-                          >
-                            ✕
-                          </Button>
-                        </div>
-                      )}
-                    </div>
+                    <p className="text-sm text-gray-500 mt-1">
+                      Logo wird automatisch von der Website extrahiert
+                    </p>
                   </div>
                   
                   <div>
