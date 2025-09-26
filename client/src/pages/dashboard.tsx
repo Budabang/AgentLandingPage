@@ -59,7 +59,7 @@ export default function Dashboard() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: InsertLandingPage }) => {
+    mutationFn: async ({ id, data }: { id: number; data: Partial<InsertLandingPage> }) => {
       return await apiRequest('PUT', `/api/landing-pages/${id}`, data);
     },
     onSuccess: () => {
@@ -103,7 +103,26 @@ export default function Dashboard() {
 
   const onSubmit = async (data: InsertLandingPage) => {
     if (editingPage) {
-      updateMutation.mutate({ id: editingPage.id, data });
+      // For updates, only send fields that have values to preserve existing data
+      const updateData: Partial<InsertLandingPage> = {
+        ...data,
+      };
+      
+      // Remove empty optional fields to preserve existing values
+      if (!data.logoUrl || data.logoUrl.trim() === '') {
+        delete updateData.logoUrl;
+      }
+      if (!data.companyWebsite || data.companyWebsite.trim() === '') {
+        delete updateData.companyWebsite;
+      }
+      if (!data.thumbnailUrl || data.thumbnailUrl.trim() === '') {
+        delete updateData.thumbnailUrl;
+      }
+      if (!data.videoUrl || data.videoUrl.trim() === '') {
+        delete updateData.videoUrl;
+      }
+      
+      updateMutation.mutate({ id: editingPage.id, data: updateData });
     } else {
       createMutation.mutate(data);
     }
@@ -116,6 +135,7 @@ export default function Dashboard() {
       slug: page.slug,
       companyName: page.companyName,
       companyWebsite: page.companyWebsite || '',
+      logoUrl: page.logoUrl || '',
       thumbnailUrl: page.thumbnailUrl || '',
       videoUrl: page.videoUrl || '',
       embedCode: page.embedCode,

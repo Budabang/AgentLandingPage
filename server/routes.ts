@@ -4,62 +4,9 @@ import { storage } from "./storage";
 import { insertLandingPageSchema } from "@shared/schema";
 import { z } from "zod";
 // import { LogoExtractor } from "./logoExtractor"; // No longer needed for manual uploads
-import multer from "multer";
-import path from "path";
-import fs from "fs";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
-  // Set up multer for file uploads
-  const storage_multer = multer.diskStorage({
-    destination: (req, file, cb) => {
-      const uploadDir = path.join(process.cwd(), 'attached_assets');
-      // Ensure directory exists
-      if (!fs.existsSync(uploadDir)) {
-        fs.mkdirSync(uploadDir, { recursive: true });
-      }
-      cb(null, uploadDir);
-    },
-    filename: (req, file, cb) => {
-      // Generate unique filename with timestamp
-      const timestamp = Date.now();
-      const ext = path.extname(file.originalname);
-      const name = path.basename(file.originalname, ext);
-      const filename = `${name}_${timestamp}${ext}`;
-      cb(null, filename);
-    }
-  });
-
-  const upload = multer({ 
-    storage: storage_multer,
-    fileFilter: (req, file, cb) => {
-      // Only allow image files
-      if (file.mimetype.startsWith('image/')) {
-        cb(null, true);
-      } else {
-        cb(null, false);
-      }
-    },
-    limits: {
-      fileSize: 5 * 1024 * 1024 // 5MB limit
-    }
-  });
-
-  // Logo upload endpoint
-  app.post('/api/upload-logo', upload.single('logo'), (req, res) => {
-    try {
-      if (!req.file) {
-        return res.status(400).json({ message: 'No file uploaded' });
-      }
-      
-      // Return the relative path that can be used in the frontend
-      const logoUrl = `attached_assets/${req.file.filename}`;
-      res.json({ logoUrl });
-    } catch (error) {
-      console.error('Logo upload error:', error);
-      res.status(500).json({ message: 'Upload failed' });
-    }
-  });
   
   // Landing Pages API
   app.get('/api/landing-pages', async (req, res) => {
@@ -118,16 +65,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put('/api/landing-pages/:id', async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const updates = req.body;
+      
+      // Create a partial update schema that allows optional logoUrl for updates
+      const updateSchema = insertLandingPageSchema.partial().extend({
+        // Only validate logoUrl if it's provided (not empty)
+        logoUrl: z.string().url("Please enter a valid URL for the logo").min(1, "Logo URL is required").optional()
+      });
+      
+      const validatedData = updateSchema.parse(req.body);
       
       // Clean up embed code: convert JSON-escaped quotes back to regular HTML quotes
-      if (updates.embedCode) {
-        updates.embedCode = updates.embedCode.replace(/\\"/g, '"');
+      if (validatedData.embedCode) {
+        validatedData.embedCode = validatedData.embedCode.replace(/\\"/g, '"');
       }
       
-      // Logo updates will be handled separately through upload endpoint
+      // Filter out undefined values to preserve existing data
+      const filteredData = Object.fromEntries(
+        Object.entries(validatedData).filter(([, value]) => value !== undefined)
+      );
       
-      const updatedLandingPage = await storage.updateLandingPage(id, updates);
+      const updatedLandingPage = await storage.updateLandingPage(id, filteredData);
       
       if (!updatedLandingPage) {
         return res.status(404).json({ message: "Landing page not found" });
@@ -135,6 +92,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json(updatedLandingPage);
     } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Validation error", errors: error.errors });
+      }
       console.error("Error updating landing page:", error);
       res.status(500).json({ message: "Failed to update landing page" });
     }
