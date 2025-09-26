@@ -256,16 +256,14 @@ export default function Dashboard() {
                   </div>
                   
                   <div>
-                    <Label htmlFor="logoFile">Firmen-Logo Upload *</Label>
+                    <Label htmlFor="logoUrl">Firmen-Logo URL *</Label>
                     <Input
-                      id="logoFile"
-                      type="file"
-                      accept="image/*"
-                      ref={fileInputRef}
-                      className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100"
+                      id="logoUrl"
+                      placeholder="https://example.com/logo.png"
+                      {...form.register('logoUrl')}
                     />
                     <p className="text-sm text-gray-500 mt-1">
-                      Laden Sie Ihr Firmen-Logo hoch (PNG, JPG, SVG empfohlen)
+                      URL zum Firmen-Logo (PNG, JPG, SVG empfohlen)
                     </p>
                   </div>
                   
