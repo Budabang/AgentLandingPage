@@ -12,6 +12,22 @@ import { insertLandingPageSchema, type LandingPage, type InsertLandingPage } fro
 import { apiRequest } from '@/lib/queryClient';
 import { Trash2, Edit, Plus, ExternalLink } from 'lucide-react';
 
+// Helper function to get readable field labels
+const getFieldLabel = (fieldName: string): string => {
+  const labels: Record<string, string> = {
+    slug: 'URL-Slug',
+    companyName: 'Firmenname',
+    kamName: 'Ihr Name',
+    kamPosition: 'Position',
+    logoUrl: 'Logo URL',
+    embedCode: 'Embed Code',
+    meetingLink: 'Meeting Link',
+    linkedinUrl: 'LinkedIn URL',
+    templateType: 'Template-Typ'
+  };
+  return labels[fieldName] || fieldName;
+};
+
 export default function Dashboard() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -107,6 +123,10 @@ export default function Dashboard() {
 
 
   const onSubmit = async (data: InsertLandingPage) => {
+    // Debug logging
+    console.log('Form data being submitted:', data);
+    console.log('Form errors:', form.formState.errors);
+    
     if (editingPage) {
       // For updates, only send fields that have values to preserve existing data
       const updateData: Partial<InsertLandingPage> = {
@@ -391,6 +411,20 @@ export default function Dashboard() {
                     />
                   </div>
                 </div>
+
+                {/* Display form errors */}
+                {Object.keys(form.formState.errors).length > 0 && (
+                  <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                    <h4 className="text-red-800 font-semibold mb-2">Bitte korrigieren Sie folgende Fehler:</h4>
+                    <ul className="text-red-700 text-sm space-y-1">
+                      {Object.entries(form.formState.errors).map(([field, error]) => (
+                        <li key={field}>
+                          <strong>{getFieldLabel(field)}:</strong> {error?.message}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
                 <div className="flex gap-4">
                   <Button 

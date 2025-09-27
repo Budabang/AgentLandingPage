@@ -38,7 +38,7 @@ export const insertUserSchema = createInsertSchema(users).pick({
 export const insertLandingPageSchema = z.object({
   slug: z.string().min(1, "Slug is required"),
   templateType: z.enum(["customer", "kam"]).default("customer"),
-  companyName: z.string().min(1, "Company name is required"),
+  companyName: z.string().optional(),
   companyWebsite: z.string().optional(),
   logoUrl: z.string().url("Please enter a valid URL for the logo").min(1, "Logo URL is required"),
   thumbnailUrl: z.string().optional(),
@@ -51,14 +51,17 @@ export const insertLandingPageSchema = z.object({
   kamDescription: z.string().optional(),
   linkedinUrl: z.string().url("Please enter a valid LinkedIn URL").optional().or(z.literal("")),
 }).refine((data) => {
-  // Validate KAM-specific fields when templateType is "kam"
-  if (data.templateType === "kam") {
+  // Validate required fields based on template type
+  if (data.templateType === "customer") {
+    return data.companyName && data.companyName.length > 0;
+  } else if (data.templateType === "kam") {
     return data.kamName && data.kamName.length > 0 && 
            data.kamPosition && data.kamPosition.length > 0;
   }
   return true;
 }, {
-  message: "KAM name and position are required for KAM landing pages",
+  message: "Please fill in all required fields for your selected template type",
+  path: ["templateType"], // This will highlight the template selection area
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
