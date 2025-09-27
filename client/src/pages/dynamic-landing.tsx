@@ -16,23 +16,25 @@ function renderKAMTemplate(
   activateAgent: () => void
 ) {
   return (
-    <div className="min-h-screen bg-gray-950 text-white">
-      {/* Compact Header */}
-      <div className="bg-gray-900 border-b border-gray-800 py-3 px-4">
-        <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <div className="flex items-center space-x-4">
+    <div className="min-h-screen bg-did-black text-white">
+      {/* Compact Header with D-ID styling */}
+      <div className="bg-did-dark border-b border-did-dark py-4 px-4">
+        <div className="max-w-6xl mx-auto flex items-center justify-between">
+          <div className="flex items-center space-x-6">
             {landingPage.logoUrl && (
               <img 
                 src={landingPage.logoUrl} 
                 alt="D-ID Logo" 
-                className="h-8 object-contain"
+                className="h-10 object-contain"
               />
             )}
-            <span className="font-semibold text-orange-400">Key Account Manager</span>
+            <div className="flex items-center space-x-2">
+              <span className="font-semibold text-did-orange text-sm tracking-wide uppercase">Key Account Manager</span>
+            </div>
           </div>
           <Button
             onClick={() => window.open(landingPage.meetingLink, '_blank')}
-            className="bg-orange-500 hover:bg-orange-600 text-black font-bold px-4 py-2 text-sm"
+            className="bg-did-orange hover:hover-did-orange text-black font-bold px-6 py-3 text-sm rounded-lg transition-all duration-200 hover:shadow-lg"
             data-testid="button-meeting"
           >
             Meeting buchen
@@ -40,59 +42,62 @@ function renderKAMTemplate(
         </div>
       </div>
 
-      {/* Main KAM Section */}
-      <div className="py-16 px-4">
-        <div className="max-w-4xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      {/* Main KAM Section with D-ID styling */}
+      <div className="py-20 px-4">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             
             {/* Left: KAM Info */}
-            <div className="space-y-6">
-              <div>
-                <h1 className="text-4xl font-bold text-white mb-2">
+            <div className="space-y-8">
+              <div className="space-y-4">
+                <h1 className="text-5xl font-bold text-white mb-4 leading-tight">
                   {landingPage.kamName}
                 </h1>
-                <h2 className="text-xl text-orange-400 mb-4">
+                <h2 className="text-2xl text-did-orange mb-6 font-medium">
                   {landingPage.kamPosition}
                 </h2>
                 {landingPage.kamDescription && (
-                  <p className="text-gray-300 text-lg leading-relaxed">
+                  <p className="text-gray-300 text-xl leading-relaxed max-w-lg">
                     {landingPage.kamDescription}
                   </p>
                 )}
               </div>
               
-              <div className="flex flex-col space-y-4">
+              <div className="flex flex-col space-y-4 pt-4">
                 <Button
                   onClick={() => window.open(landingPage.meetingLink, '_blank')}
-                  className="bg-orange-500 hover:bg-orange-600 text-black font-bold py-3 px-6 text-lg w-full lg:w-auto"
+                  className="bg-did-orange hover:hover-did-orange text-black font-bold py-4 px-8 text-lg rounded-lg transition-all duration-200 hover:shadow-xl w-full lg:w-auto flex items-center justify-center space-x-2"
                   data-testid="button-meeting-main"
                 >
-                  🗓️ Direkt Meeting buchen
+                  <span>🗓️</span>
+                  <span>Direkt Meeting buchen</span>
                 </Button>
                 
                 {landingPage.linkedinUrl && (
                   <Button
                     onClick={() => window.open(landingPage.linkedinUrl!, '_blank')}
                     variant="outline"
-                    className="border-gray-600 text-white hover:bg-gray-800 py-3 px-6 w-full lg:w-auto"
+                    className="border-gray-500 text-white hover:bg-did-dark hover:border-did-orange py-4 px-8 text-lg rounded-lg w-full lg:w-auto flex items-center justify-center space-x-2 transition-all duration-200"
                     data-testid="button-linkedin"
                   >
-                    💼 LinkedIn Profil
+                    <span>💼</span>
+                    <span>LinkedIn Profil</span>
                   </Button>
                 )}
                 
                 <Button
                   onClick={activateAgent}
                   variant="outline"
-                  className="border-orange-500 text-orange-400 hover:bg-orange-500 hover:text-black py-3 px-6 w-full lg:w-auto"
+                  className="border-did-orange text-did-orange hover:bg-did-orange hover:text-black py-4 px-8 text-lg rounded-lg w-full lg:w-auto flex items-center justify-center space-x-2 transition-all duration-200"
                   data-testid="button-chat"
                 >
-                  💬 KI-Chat starten
+                  <span>💬</span>
+                  <span>KI-Chat starten</span>
                 </Button>
               </div>
             </div>
 
-            {/* Right: Video/Thumbnail */}
+            {/* Right: Video/Thumbnail with D-ID styling */}
             <div className="relative">
               {isVideoPlaying && landingPage.videoUrl ? (
                 <div className="relative">
@@ -100,17 +105,17 @@ function renderKAMTemplate(
                     src={landingPage.videoUrl}
                     controls
                     autoPlay
-                    className="w-full rounded-xl shadow-2xl"
+                    className="w-full rounded-2xl shadow-2xl"
                     data-testid="video-player"
                   />
                   <Button
                     onClick={() => setIsVideoPlaying(false)}
                     variant="outline"
                     size="sm"
-                    className="absolute top-4 right-4 bg-black/50 border-white/20 text-white hover:bg-black/70"
+                    className="absolute top-6 right-6 bg-black/70 border-white/20 text-white hover:bg-black/90 rounded-full p-3"
                     data-testid="button-close-video"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-5 h-5" />
                   </Button>
                 </div>
               ) : landingPage.thumbnailUrl ? (
@@ -128,20 +133,22 @@ function renderKAMTemplate(
                   <img 
                     src={landingPage.thumbnailUrl} 
                     alt={`${landingPage.kamName} Vorstellung`}
-                    className="w-full rounded-xl shadow-2xl object-cover transition-transform group-hover:scale-105"
+                    className="w-full rounded-2xl shadow-2xl object-cover transition-all duration-300 group-hover:scale-[1.02] group-hover:shadow-3xl"
                     style={{ aspectRatio: '16/9' }}
                   />
-                  <div className="absolute inset-0 bg-black/30 rounded-xl flex items-center justify-center group-hover:bg-black/40 transition-all">
-                    <div className="bg-orange-500 text-black p-4 rounded-full shadow-lg group-hover:scale-110 transition-transform">
-                      <span className="text-2xl">▶️</span>
+                  <div className="absolute inset-0 bg-black/20 rounded-2xl flex items-center justify-center group-hover:bg-black/30 transition-all duration-300">
+                    <div className="bg-did-orange text-black p-6 rounded-full shadow-2xl group-hover:scale-110 transition-all duration-300">
+                      <span className="text-3xl">▶️</span>
                     </div>
                   </div>
+                  {/* Modern overlay gradient */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent rounded-2xl"></div>
                 </div>
               ) : (
-                <div className="bg-gray-800 rounded-xl p-12 text-center">
-                  <div className="text-6xl mb-4">👋</div>
-                  <h3 className="text-xl font-semibold">Persönliche Vorstellung</h3>
-                  <p className="text-gray-400 mt-2">Video wird bald verfügbar sein</p>
+                <div className="bg-did-dark rounded-2xl p-16 text-center border border-gray-800">
+                  <div className="text-8xl mb-6">👋</div>
+                  <h3 className="text-2xl font-semibold text-white mb-3">Persönliche Vorstellung</h3>
+                  <p className="text-gray-400 text-lg">Video wird bald verfügbar sein</p>
                 </div>
               )}
             </div>
@@ -150,11 +157,11 @@ function renderKAMTemplate(
         </div>
       </div>
 
-      {/* Footer */}
-      <div className="bg-gray-900 border-t border-gray-800 py-6 px-4 text-center">
-        <div className="max-w-4xl mx-auto">
-          <p className="text-gray-400">
-            Powered by <span className="text-orange-400 font-semibold">simpleshow × D-ID</span>
+      {/* Footer with D-ID styling */}
+      <div className="bg-did-dark border-t border-gray-800 py-8 px-4 text-center">
+        <div className="max-w-6xl mx-auto">
+          <p className="text-gray-400 text-lg">
+            Powered by <span className="text-did-orange font-semibold">simpleshow × D-ID</span>
           </p>
         </div>
       </div>
