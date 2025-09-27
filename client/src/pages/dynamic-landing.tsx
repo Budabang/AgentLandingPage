@@ -8,7 +8,7 @@ import { X } from 'lucide-react';
 import simpleshowLogo from '@assets/logo_simpleshow_D-ID_V2_1758761504859.png';
 import aiAvatarBg from '@assets/lukasdertester_hnliches_Bild._Es_geht_um_AI_Avatare_--ar_21_-_039b4986-77e9-421a-bc33-342a9acecc2b_0_1758849640090.png';
 
-// KAM Template - kurze, knackige Landing Page für Key Account Manager
+// KAM Template - Professional design matching provided example
 function renderKAMTemplate(
   landingPage: LandingPage, 
   isVideoPlaying: boolean, 
@@ -16,149 +16,189 @@ function renderKAMTemplate(
   activateAgent: () => void
 ) {
   return (
-    <div className="min-h-screen bg-did-black text-white">
-      {/* Compact Header with D-ID styling */}
-      <div className="bg-did-dark border-b border-did-dark py-4 px-4">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div className="flex items-center space-x-6">
+    <div className="min-h-screen bg-did-black text-white relative">
+      {/* Dot Pattern Background */}
+      <div 
+        className="fixed top-0 left-0 w-full h-full opacity-30 z-0"
+        style={{
+          backgroundImage: 'radial-gradient(circle, #1a1a1a 1px, transparent 1px)',
+          backgroundSize: '30px 30px'
+        }}
+      ></div>
+
+      {/* Navigation */}
+      <nav className="bg-black/90 backdrop-blur-xl border-b border-gray-800 py-6 relative z-10">
+        <div className="max-w-6xl mx-auto px-8 flex justify-between items-center">
+          <div className="flex items-center">
             {landingPage.logoUrl && (
               <img 
                 src={landingPage.logoUrl} 
                 alt="D-ID Logo" 
-                className="h-10 object-contain"
+                className="h-8 object-contain"
               />
             )}
-            <div className="flex items-center space-x-2">
-              <span className="font-semibold text-did-orange text-sm tracking-wide uppercase">Key Account Manager</span>
-            </div>
           </div>
           <Button
             onClick={() => window.open(landingPage.meetingLink, '_blank')}
-            className="bg-did-orange hover-did-orange text-black font-bold px-6 py-3 text-sm rounded-lg transition-all duration-200 hover:shadow-lg"
-            data-testid="button-meeting"
+            className="bg-did-orange hover-did-orange text-white font-semibold px-6 py-3 rounded-lg transition-all duration-200"
+            data-testid="button-nav-contact"
           >
-            Meeting buchen
+            Kontakt aufnehmen
           </Button>
         </div>
-      </div>
+      </nav>
 
-      {/* Main KAM Section with D-ID styling */}
-      <div className="py-20 px-4">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            
-            {/* Left: KAM Info */}
-            <div className="space-y-8">
-              <div className="space-y-4">
-                <h1 className="text-5xl font-bold text-white mb-4 leading-tight">
-                  {landingPage.kamName}
-                </h1>
-                <h2 className="text-2xl text-did-orange mb-6 font-medium">
-                  {landingPage.kamPosition}
-                </h2>
-                {landingPage.kamDescription && (
-                  <p className="text-gray-300 text-xl leading-relaxed max-w-lg">
-                    {landingPage.kamDescription}
+      {/* Main Container */}
+      <div className="max-w-6xl mx-auto px-8 py-16 relative z-10">
+        
+        {/* Hero Section */}
+        <section className="text-center mb-16">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
+            Ihr direkter Draht zu <span className="text-did-orange">D-ID</span>
+          </h1>
+          <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
+            Wählen Sie zwischen unserem intelligenten AI-Agenten für schnelle Antworten 
+            oder einem persönlichen Beratungsgespräch mit unserem Sales-Experten.
+          </p>
+        </section>
+
+        {/* D-ID Logo Display */}
+        <div className="text-center my-12">
+          {landingPage.logoUrl ? (
+            <img 
+              src={landingPage.logoUrl} 
+              alt="D-ID" 
+              className="h-16 mx-auto opacity-90"
+            />
+          ) : (
+            <h2 className="text-did-orange text-5xl font-bold">D-ID</h2>
+          )}
+        </div>
+
+        {/* Main Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
+          
+          {/* AI Agent Card */}
+          <Card className="bg-gray-900 border-gray-700 overflow-hidden hover:border-did-orange transition-all duration-300 hover:-translate-y-1">
+            <div className="bg-gradient-to-br from-did-orange/10 to-transparent p-8 border-b border-gray-700">
+              <div className="text-did-orange text-sm font-semibold uppercase tracking-wider mb-4">
+                24/7 Verfügbar
+              </div>
+              <h2 className="text-3xl font-bold text-white mb-2">D-ID AI Agent</h2>
+              <p className="text-gray-300 text-lg">Sofortige Antworten auf Ihre Fragen</p>
+            </div>
+            <div className="p-8">
+              <ul className="space-y-3 mb-8">
+                {[
+                  'Produktinformationen und Preise',
+                  'Technische Spezifikationen', 
+                  'Use Cases und Best Practices',
+                  'API-Dokumentation und Integration',
+                  'Sofortige Demo-Möglichkeiten'
+                ].map((feature, index) => (
+                  <li key={index} className="flex items-start gap-3 text-gray-300">
+                    <span className="text-did-orange font-bold mt-1">✓</span>
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+              
+              <Button
+                onClick={activateAgent}
+                className="w-full bg-did-orange hover-did-orange text-white font-semibold py-4 rounded-lg text-lg transition-all duration-200"
+                data-testid="button-start-agent"
+              >
+                AI Agent starten
+              </Button>
+            </div>
+          </Card>
+
+          {/* Personal Contact Card */}
+          <Card className="bg-gray-900 border-gray-700 overflow-hidden hover:border-did-orange transition-all duration-300 hover:-translate-y-1">
+            <div className="bg-gradient-to-br from-did-orange/10 to-transparent p-8 border-b border-gray-700">
+              <div className="text-did-orange text-sm font-semibold uppercase tracking-wider mb-4">
+                Persönlicher Kontakt
+              </div>
+              <h2 className="text-3xl font-bold text-white mb-2">Sales Experte</h2>
+              <p className="text-gray-300 text-lg">Individuelle Beratung und maßgeschneiderte Lösungen</p>
+            </div>
+            <div className="p-8">
+              
+              {/* Profile Section */}
+              <div className="flex items-center gap-6 mb-8">
+                <div className="w-20 h-20 rounded-full bg-gradient-to-br from-did-orange to-orange-600 flex items-center justify-center text-white text-2xl font-bold flex-shrink-0">
+                  {landingPage.kamName ? landingPage.kamName.split(' ').map(n => n[0]).join('') : 'KM'}
+                </div>
+                <div>
+                  <h3 className="text-2xl font-semibold text-white mb-1">
+                    {landingPage.kamName || 'Key Account Manager'}
+                  </h3>
+                  <p className="text-did-orange font-medium mb-1">
+                    {landingPage.kamPosition || 'Senior Sales Expert'}
                   </p>
+                  <p className="text-gray-400 text-sm">D-ID</p>
+                </div>
+              </div>
+
+              {/* Contact Information */}
+              <div className="space-y-4 mb-8">
+                <div className="flex items-center gap-4 text-gray-300 py-3 border-b border-gray-700/50">
+                  <span className="text-did-orange text-xl w-6">📧</span>
+                  <span>Direkter E-Mail-Kontakt</span>
+                </div>
+                <div className="flex items-center gap-4 text-gray-300 py-3 border-b border-gray-700/50">
+                  <span className="text-did-orange text-xl w-6">📱</span>
+                  <span>Persönliche Beratung</span>
+                </div>
+                <div className="flex items-center gap-4 text-gray-300 py-3 border-b border-gray-700/50">
+                  <span className="text-did-orange text-xl w-6">🗓️</span>
+                  <span>Flexible Terminbuchung</span>
+                </div>
+                {landingPage.linkedinUrl && (
+                  <div className="flex items-center gap-4 text-gray-300 py-3">
+                    <span className="text-did-orange text-xl w-6">💼</span>
+                    <span>LinkedIn Profil verfügbar</span>
+                  </div>
                 )}
               </div>
-              
-              <div className="flex flex-col space-y-4 pt-4">
+
+              <div className="space-y-3">
                 <Button
                   onClick={() => window.open(landingPage.meetingLink, '_blank')}
-                  className="bg-did-orange hover-did-orange text-black font-bold py-4 px-8 text-lg rounded-lg transition-all duration-200 hover:shadow-xl w-full lg:w-auto flex items-center justify-center space-x-2"
-                  data-testid="button-meeting-main"
+                  className="w-full bg-did-orange hover-did-orange text-white font-semibold py-4 rounded-lg text-lg transition-all duration-200"
+                  data-testid="button-book-meeting"
                 >
-                  <span>🗓️</span>
-                  <span>Direkt Meeting buchen</span>
+                  Meeting buchen
                 </Button>
                 
                 {landingPage.linkedinUrl && (
                   <Button
                     onClick={() => window.open(landingPage.linkedinUrl!, '_blank')}
                     variant="outline"
-                    className="border-gray-500 text-white hover:bg-did-dark hover:border-did-orange py-4 px-8 text-lg rounded-lg w-full lg:w-auto flex items-center justify-center space-x-2 transition-all duration-200"
-                    data-testid="button-linkedin"
+                    className="w-full border-gray-600 text-white hover:bg-gray-800 hover:border-did-orange py-3 rounded-lg transition-all duration-200"
+                    data-testid="button-linkedin-profile"
                   >
-                    <span>💼</span>
-                    <span>LinkedIn Profil</span>
+                    LinkedIn Profil ansehen
                   </Button>
                 )}
-                
-                <Button
-                  onClick={activateAgent}
-                  variant="outline"
-                  className="border-did-orange text-did-orange hover:bg-did-orange hover:text-black py-4 px-8 text-lg rounded-lg w-full lg:w-auto flex items-center justify-center space-x-2 transition-all duration-200"
-                  data-testid="button-chat"
-                >
-                  <span>💬</span>
-                  <span>KI-Chat starten</span>
-                </Button>
               </div>
             </div>
+          </Card>
+        </div>
 
-            {/* Right: Video/Thumbnail with D-ID styling */}
-            <div className="relative">
-              {isVideoPlaying && landingPage.videoUrl ? (
-                <div className="relative">
-                  <video
-                    src={landingPage.videoUrl}
-                    controls
-                    autoPlay
-                    className="w-full rounded-2xl shadow-2xl"
-                    data-testid="video-player"
-                  />
-                  <Button
-                    onClick={() => setIsVideoPlaying(false)}
-                    variant="outline"
-                    size="sm"
-                    className="absolute top-6 right-6 bg-black/70 border-white/20 text-white hover:bg-black/90 rounded-full p-3"
-                    data-testid="button-close-video"
-                  >
-                    <X className="w-5 h-5" />
-                  </Button>
-                </div>
-              ) : landingPage.thumbnailUrl ? (
-                <div
-                  className="cursor-pointer group relative"
-                  onClick={() => {
-                    if (landingPage.videoUrl) {
-                      setIsVideoPlaying(true);
-                    } else {
-                      activateAgent();
-                    }
-                  }}
-                  data-testid="video-thumbnail"
-                >
-                  <img 
-                    src={landingPage.thumbnailUrl} 
-                    alt={`${landingPage.kamName} Vorstellung`}
-                    className="w-full rounded-2xl shadow-2xl object-cover transition-all duration-300 group-hover:scale-[1.02] group-hover:shadow-3xl"
-                    style={{ aspectRatio: '16/9' }}
-                  />
-                  <div className="absolute inset-0 bg-black/20 rounded-2xl flex items-center justify-center group-hover:bg-black/30 transition-all duration-300">
-                    <div className="bg-did-orange text-black p-6 rounded-full shadow-2xl group-hover:scale-110 transition-all duration-300">
-                      <span className="text-3xl">▶️</span>
-                    </div>
-                  </div>
-                  {/* Modern overlay gradient */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent rounded-2xl"></div>
-                </div>
-              ) : (
-                <div className="bg-did-dark rounded-2xl p-16 text-center border border-gray-800">
-                  <div className="text-8xl mb-6">👋</div>
-                  <h3 className="text-2xl font-semibold text-white mb-3">Persönliche Vorstellung</h3>
-                  <p className="text-gray-400 text-lg">Video wird bald verfügbar sein</p>
-                </div>
-              )}
-            </div>
-
-          </div>
+        {/* Info Banner */}
+        <div className="bg-gradient-to-r from-did-orange/10 via-did-orange/5 to-transparent border border-did-orange rounded-xl p-8 text-center mb-16">
+          <h3 className="text-2xl font-semibold text-white mb-3">
+            Powered by D-ID Technology
+          </h3>
+          <p className="text-gray-300 text-lg">
+            Innovative AI-Lösungen für natürliche Gespräche und personalisierte Kundeninteraktionen
+          </p>
         </div>
       </div>
 
-      {/* Footer with D-ID styling */}
-      <div className="bg-did-dark border-t border-gray-800 py-8 px-4 text-center">
+      {/* Footer */}
+      <div className="bg-did-dark border-t border-gray-800 py-8 px-4 text-center relative z-10">
         <div className="max-w-6xl mx-auto">
           <p className="text-gray-400 text-lg">
             Powered by <span className="text-did-orange font-semibold">simpleshow × D-ID</span>
