@@ -34,7 +34,7 @@ function renderKAMTemplate(
           </div>
           <Button
             onClick={() => window.open(landingPage.meetingLink, '_blank')}
-            className="bg-did-orange hover:hover-did-orange text-black font-bold px-6 py-3 text-sm rounded-lg transition-all duration-200 hover:shadow-lg"
+            className="bg-did-orange hover-did-orange text-black font-bold px-6 py-3 text-sm rounded-lg transition-all duration-200 hover:shadow-lg"
             data-testid="button-meeting"
           >
             Meeting buchen
@@ -66,7 +66,7 @@ function renderKAMTemplate(
               <div className="flex flex-col space-y-4 pt-4">
                 <Button
                   onClick={() => window.open(landingPage.meetingLink, '_blank')}
-                  className="bg-did-orange hover:hover-did-orange text-black font-bold py-4 px-8 text-lg rounded-lg transition-all duration-200 hover:shadow-xl w-full lg:w-auto flex items-center justify-center space-x-2"
+                  className="bg-did-orange hover-did-orange text-black font-bold py-4 px-8 text-lg rounded-lg transition-all duration-200 hover:shadow-xl w-full lg:w-auto flex items-center justify-center space-x-2"
                   data-testid="button-meeting-main"
                 >
                   <span>🗓️</span>
