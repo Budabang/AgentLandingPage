@@ -24,11 +24,11 @@
   --ring: hsl(20, 14.3%, 4.1%);
   --radius: 0.5rem;
   
-  /* ADAC Custom Colors */
-  --adac-yellow: hsl(48, 100%, 50%);
-  --adac-orange: hsl(15, 100%, 60%);
-  --adac-dark: hsl(240, 10%, 18%);
-  --adac-light: hsl(60, 4.8%, 96%);
+  /* D-ID Brand Colors */
+  --did-orange: hsl(28, 98%, 54%); /* #fd7e14 */
+  --did-dark: hsl(214, 11%, 15%); /* #212529 */
+  --did-black: hsl(30, 15%, 3%); /* #090604 */
+  --did-light: hsl(0, 0%, 98%);
 }
 
 .dark {
@@ -67,18 +67,18 @@
 
 @layer utilities {
   .gradient-text {
-    background: linear-gradient(135deg, hsl(240, 10%, 18%) 0%, hsl(15, 100%, 60%) 60%);
+    background: linear-gradient(135deg, var(--did-dark) 0%, var(--did-orange) 60%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
   
   .hero-gradient {
-    background: linear-gradient(135deg, hsl(240, 10%, 18%) 0%, hsl(240, 10%, 10%) 100%);
+    background: linear-gradient(135deg, var(--did-black) 0%, var(--did-dark) 100%);
   }
   
   .border-gradient {
-    background: linear-gradient(90deg, hsl(48, 100%, 50%) 0%, hsl(15, 100%, 60%) 50%, hsl(48, 100%, 50%) 100%);
+    background: linear-gradient(90deg, var(--did-orange) 0%, var(--did-orange) 100%);
   }
   
   .card-hover {
@@ -87,8 +87,8 @@
   
   .card-hover:hover {
     transform: translateY(-5px);
-    box-shadow: 0 8px 30px rgba(255, 107, 53, 0.15);
-    border-color: rgba(255, 107, 53, 0.2);
+    box-shadow: 0 8px 30px rgba(253, 126, 20, 0.15);
+    border-color: rgba(253, 126, 20, 0.2);
   }
   
   .agent-container {
@@ -99,6 +99,14 @@
   #did-agent {
     border-radius: 16px;
     box-shadow: 0 20px 60px rgba(0,0,0,0.15);
-    background: hsl(60, 4.8%, 97%);
+    background: var(--did-light);
   }
+  
+  /* D-ID specific utility classes */
+  .bg-did-black { background-color: var(--did-black); }
+  .bg-did-dark { background-color: var(--did-dark); }
+  .bg-did-orange { background-color: var(--did-orange); }
+  .text-did-orange { color: var(--did-orange); }
+  .border-did-orange { border-color: var(--did-orange); }
+  .hover-did-orange:hover { background-color: var(--did-orange); }
 }
