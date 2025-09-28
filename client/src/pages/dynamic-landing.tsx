@@ -113,7 +113,7 @@ function renderKAMTemplate(
                 className="w-full bg-did-orange hover-did-orange text-white font-semibold py-4 rounded-lg text-lg transition-all duration-200"
                 data-testid="button-start-agent"
               >
-                AI Agent starten
+                Zum Chatten diesen Agenten öffnen
               </Button>
             </div>
           </Card>
@@ -167,12 +167,6 @@ function renderKAMTemplate(
                   <span className="text-did-orange text-xl w-6">🗓️</span>
                   <span>Flexible Terminbuchung</span>
                 </div>
-                {landingPage.linkedinUrl && (
-                  <div className="flex items-center gap-4 text-gray-300 py-3">
-                    <span className="text-did-orange text-xl w-6">💼</span>
-                    <span>LinkedIn Profil verfügbar</span>
-                  </div>
-                )}
               </div>
 
               <div className="space-y-3">
@@ -183,17 +177,6 @@ function renderKAMTemplate(
                 >
                   Meeting buchen
                 </Button>
-                
-                {landingPage.linkedinUrl && (
-                  <Button
-                    onClick={() => window.open(landingPage.linkedinUrl!, '_blank')}
-                    variant="outline"
-                    className="w-full border-gray-600 text-white hover:bg-gray-800 hover:border-did-orange py-3 rounded-lg transition-all duration-200"
-                    data-testid="button-linkedin-profile"
-                  >
-                    LinkedIn Profil ansehen
-                  </Button>
-                )}
               </div>
             </div>
           </Card>
