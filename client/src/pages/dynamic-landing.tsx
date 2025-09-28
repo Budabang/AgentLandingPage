@@ -220,24 +220,92 @@ export default function DynamicLanding() {
     },
   });
 
+  // Helper function to check if element is visible and clickable
+  const isElementVisible = (element: HTMLElement): boolean => {
+    return element.offsetWidth > 0 && element.offsetHeight > 0 && 
+           getComputedStyle(element).visibility !== 'hidden' &&
+           getComputedStyle(element).display !== 'none';
+  };
+  
+  // Helper function to find visible buttons within a container
+  const findVisibleButtons = (container: HTMLElement, selectors: string[]): HTMLElement | null => {
+    for (const selector of selectors) {
+      const buttons = container.querySelectorAll(selector);
+      for (let i = 0; i < buttons.length; i++) {
+        const button = buttons[i];
+        if (button instanceof HTMLElement && isElementVisible(button)) {
+          return button;
+        }
+      }
+    }
+    return null;
+  };
+  
+  // Helper function to ensure widget visibility (handles lazy widget creation)
+  const ensureWidgetVisible = (maxRetries = 5, delay = 500): Promise<boolean> => {
+    return new Promise((resolve) => {
+      let retries = 0;
+      
+      const checkAndActivate = () => {
+        const didWidget = document.querySelector('[data-name="did-agent"]');
+        if (didWidget) {
+          didWidget.classList.add('agent-activated');
+          console.log('D-ID widget found and activated');
+          resolve(true);
+        } else if (retries < maxRetries) {
+          retries++;
+          console.log(`D-ID widget not found, retrying in ${delay}ms (${retries}/${maxRetries})`);
+          setTimeout(checkAndActivate, delay);
+        } else {
+          console.warn('D-ID widget was not created after maximum retries');
+          resolve(false);
+        }
+      };
+      
+      checkAndActivate();
+    });
+  };
+
   // Function to activate the D-ID agent by clicking its specific button
   const activateAgent = () => {
-    // First try to find the specific D-ID agent button by data-testid
-    let agentButton = document.querySelector('[data-testid*="didagent"][data-testid*="button"]');
+    console.log('Attempting to activate D-ID agent...');
     
-    if (agentButton && agentButton instanceof HTMLElement) {
-      agentButton.click();
-      console.log('D-ID agent button clicked via data-testid');
-      return;
+    // Strategy 1: Look for the specific D-ID agent button by data-testid
+    const specificSelectors = [
+      '[data-testid="didagent__fabio__button"]',
+      '[data-testid*="didagent"][data-testid*="fabio"]',
+      '[data-testid*="didagent"][data-testid*="button"]'
+    ];
+    
+    for (const selector of specificSelectors) {
+      const button = document.querySelector(selector);
+      if (button instanceof HTMLElement && isElementVisible(button)) {
+        console.log(`D-ID agent button found via selector: ${selector}`, button);
+        button.click();
+        
+        // Handle both immediate and lazy widget creation
+        ensureWidgetVisible().then(success => {
+          if (!success) {
+            console.warn('Widget activation may have failed');
+          }
+        });
+        
+        console.log('D-ID agent button clicked successfully');
+        return;
+      }
     }
     
-    // Fallback: Find and click the actual D-ID agent button/trigger
+    // Strategy 2: Search within the D-ID widget for visible buttons
     const didWidget = document.querySelector('[data-name="did-agent"]');
-    if (didWidget) {
-      // Try multiple selectors to find the clickable element
-      const possibleButtons = [
+    if (didWidget instanceof HTMLElement) {
+      console.log('D-ID widget found, searching for visible buttons...');
+      
+      const buttonSelectors = [
         'button[data-testid*="didagent"]',
         'button[data-testid*="fabio"]',
+        'button[aria-label*="chat"]',
+        'button[aria-label*="video"]',
+        'button[role="button"]',
         'button',
         '[role="button"]',
         '.agent-button',
@@ -247,37 +315,68 @@ export default function DynamicLanding() {
         '.trigger'
       ];
       
-      let clicked = false;
-      
-      for (const selector of possibleButtons) {
-        const elements = didWidget.querySelectorAll(selector);
-        elements.forEach(element => {
-          if (!clicked && element instanceof HTMLElement) {
-            element.click();
-            clicked = true;
-            console.log(`D-ID agent activated via selector: ${selector}`);
-          }
-        });
-        if (clicked) break;
+      const visibleButton = findVisibleButtons(didWidget, buttonSelectors);
+      if (visibleButton) {
+        console.log('Visible button found in D-ID widget:', visibleButton);
+        visibleButton.click();
+        didWidget.classList.add('agent-activated');
+        console.log('D-ID agent activated via widget button');
+        return;
       }
       
-      // If no button found, try clicking the widget itself
-      if (!clicked && didWidget instanceof HTMLElement) {
+      // If no button found but widget exists, try clicking the widget itself
+      if (isElementVisible(didWidget)) {
+        console.log('No visible button found, clicking D-ID widget directly');
         didWidget.click();
-        console.log('D-ID widget clicked directly');
-      }
-      
-      // Show the agent immediately
-      didWidget.classList.add('agent-activated');
-    } else {
-      console.log('D-ID widget not found, trying global search');
-      // Global search for D-ID agent button
-      const globalButton = document.querySelector('button[data-testid*="didagent"], button[data-testid*="fabio"], [data-testid*="didagent"][data-testid*="button"]');
-      if (globalButton && globalButton instanceof HTMLElement) {
-        globalButton.click();
-        console.log('D-ID agent button found and clicked globally');
+        didWidget.classList.add('agent-activated');
+        return;
       }
     }
+    
+    // Strategy 3: Global search for any visible D-ID agent button
+    console.log('Widget approach failed, trying global search...');
+    const globalSelectors = [
+      'button[data-testid*="didagent"]',
+      'button[data-testid*="fabio"]',
+      'button[aria-label*="chat"]',
+      'button[aria-label*="video"]'
+    ];
+    
+    for (const selector of globalSelectors) {
+      const buttons = document.querySelectorAll(selector);
+      for (let i = 0; i < buttons.length; i++) {
+        const button = buttons[i];
+        if (button instanceof HTMLElement && isElementVisible(button)) {
+          console.log(`Visible D-ID button found globally via ${selector}:`, button);
+          button.click();
+          
+          // Handle both immediate and lazy widget creation
+          ensureWidgetVisible();
+          
+          console.log('D-ID agent button clicked successfully');
+          return;
+        }
+      }
+    }
+    
+    // Strategy 4: Retry after short delay (for delayed widget renders)
+    console.log('No visible D-ID agent found, retrying after delay...');
+    setTimeout(() => {
+      const retryButton = document.querySelector('[data-testid="didagent__fabio__button"]');
+      if (retryButton instanceof HTMLElement && isElementVisible(retryButton)) {
+        console.log('D-ID agent button found on retry:', retryButton);
+        retryButton.click();
+        
+        // Handle both immediate and lazy widget creation
+        ensureWidgetVisible().then(success => {
+          if (!success) {
+            console.warn('Widget activation may have failed');
+          }
+        });
+      } else {
+        console.error('D-ID agent activation failed: No visible, clickable agent button found');
+      }
+    }, 1000);
   };
 
   useEffect(() => {
@@ -463,6 +562,14 @@ export default function DynamicLanding() {
       // Event listener for agent activation
       const handleActivateAgent = () => {
         activateAgent();
+        // Also ensure widget becomes visible for event-driven activation
+        ensureWidgetVisible().then(success => {
+          if (success) {
+            console.log('Widget activated via event listener');
+          } else {
+            console.warn('Widget activation via event listener may have failed');
+          }
+        });
       };
       
       // Add event listener for thumbnail click
