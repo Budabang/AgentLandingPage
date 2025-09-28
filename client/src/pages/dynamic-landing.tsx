@@ -220,13 +220,24 @@ export default function DynamicLanding() {
     },
   });
 
-  // Function to activate the D-ID agent by clicking its button
+  // Function to activate the D-ID agent by clicking its specific button
   const activateAgent = () => {
-    // Find and click the actual D-ID agent button/trigger
+    // First try to find the specific D-ID agent button by data-testid
+    let agentButton = document.querySelector('[data-testid*="didagent"][data-testid*="button"]');
+    
+    if (agentButton && agentButton instanceof HTMLElement) {
+      agentButton.click();
+      console.log('D-ID agent button clicked via data-testid');
+      return;
+    }
+    
+    // Fallback: Find and click the actual D-ID agent button/trigger
     const didWidget = document.querySelector('[data-name="did-agent"]');
     if (didWidget) {
       // Try multiple selectors to find the clickable element
       const possibleButtons = [
+        'button[data-testid*="didagent"]',
+        'button[data-testid*="fabio"]',
         'button',
         '[role="button"]',
         '.agent-button',
@@ -244,6 +255,7 @@ export default function DynamicLanding() {
           if (!clicked && element instanceof HTMLElement) {
             element.click();
             clicked = true;
+            console.log(`D-ID agent activated via selector: ${selector}`);
           }
         });
         if (clicked) break;
@@ -252,10 +264,19 @@ export default function DynamicLanding() {
       // If no button found, try clicking the widget itself
       if (!clicked && didWidget instanceof HTMLElement) {
         didWidget.click();
+        console.log('D-ID widget clicked directly');
       }
       
       // Show the agent immediately
       didWidget.classList.add('agent-activated');
+    } else {
+      console.log('D-ID widget not found, trying global search');
+      // Global search for D-ID agent button
+      const globalButton = document.querySelector('button[data-testid*="didagent"], button[data-testid*="fabio"], [data-testid*="didagent"][data-testid*="button"]');
+      if (globalButton && globalButton instanceof HTMLElement) {
+        globalButton.click();
+        console.log('D-ID agent button found and clicked globally');
+      }
     }
   };
 
