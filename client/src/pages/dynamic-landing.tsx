@@ -39,11 +39,16 @@ function renderKAMTemplate(
             />
           </div>
           <Button
-            onClick={() => window.open(landingPage.meetingLink, '_blank')}
-            className="bg-did-orange hover-did-orange text-white font-semibold px-6 py-3 rounded-lg transition-all duration-200"
-            data-testid="button-nav-contact"
+            onClick={() => {
+              const emberSection = document.querySelector('[data-testid="ember-demo-section"]');
+              if (emberSection) {
+                emberSection.scrollIntoView({ behavior: 'smooth' });
+              }
+            }}
+            className="bg-transparent border-2 border-did-orange text-did-orange hover:bg-did-orange hover:text-white font-semibold px-6 py-3 rounded-lg transition-all duration-200"
+            data-testid="button-nav-demo"
           >
-            Kontakt aufnehmen
+            Demo erleben
           </Button>
         </div>
       </nav>
@@ -54,11 +59,13 @@ function renderKAMTemplate(
         {/* Hero Section */}
         <section className="text-center mb-16">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
-            Ihr direkter Draht zu <span className="text-did-orange">D-ID</span>
+            Hier erleben Sie <span className="text-did-orange">Ember</span>, unseren D-ID AI Agenten, im praktischen Einsatz.
           </h1>
-          <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
-            Wählen Sie zwischen unserem intelligenten AI-Agenten für schnelle Antworten 
-            oder einem persönlichen Beratungsgespräch mit unserem Sales-Experten.
+          <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed mb-4">
+            Ember liefert Ihnen sofortige Antworten auf alle Fragen rund um D-ID Technologie und zeigt konkrete Use Cases aus verschiedenen Branchen. 
+          </p>
+          <p className="text-lg text-gray-300 max-w-3xl mx-auto leading-relaxed">
+            Erleben Sie selbst, wie einfach sich unsere AI-Agents in Ihre bestehenden Systeme integrieren lassen und wie natürlich die Interaktion mit Ihren Kunden wird.
           </p>
         </section>
 
@@ -71,39 +78,40 @@ function renderKAMTemplate(
           />
         </div>
 
-        {/* Main Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
+        {/* Main Content - Ensuring proper journey flow */}
+        <div className="space-y-12 mb-16">
           
-          {/* AI Agent Card */}
-          <Card className="bg-did-dark border-gray-800 overflow-hidden hover:border-did-orange transition-all duration-300 hover:-translate-y-1">
+          {/* Ember AI Agent Demo - Center Focus */}
+          <Card 
+            className="bg-did-dark border-gray-800 overflow-hidden hover:border-did-orange transition-all duration-300 hover:-translate-y-1"
+            data-testid="ember-demo-section"
+          >
             <div className="bg-gradient-to-br from-did-orange/10 to-transparent p-8 border-b border-gray-800">
               <div className="text-did-orange text-sm font-semibold uppercase tracking-wider mb-4">
-                24/7 Verfügbar
+                Live Demo
               </div>
-              <h2 className="text-3xl font-bold text-white mb-2">D-ID AI Agent</h2>
-              <p className="text-gray-300 text-lg">Sofortige Antworten auf Ihre Fragen</p>
+              <h2 className="text-3xl font-bold text-white mb-2">Ember - Ihr D-ID AI Agent</h2>
+              <p className="text-gray-300 text-lg">Erleben Sie intelligente Kundeninteraktion in Echtzeit</p>
             </div>
             <div className="p-8">
-              {/* Agent Thumbnail - Much Larger */}
+              {/* Agent Thumbnail - Central Focus */}
               <div className="flex justify-center mb-8">
                 <img 
                   src={agentThumbnail} 
-                  alt="D-ID AI Agent" 
+                  alt="Ember - D-ID AI Agent" 
                   className="w-40 h-40 rounded-full object-cover border-4 border-did-orange shadow-2xl"
                 />
               </div>
               
-              <ul className="space-y-3 mb-8">
+              <ul className="space-y-4 mb-8">
                 {[
-                  'Produktinformationen und Preise',
-                  'Technische Spezifikationen', 
-                  'Use Cases und Best Practices',
-                  'API-Dokumentation und Integration',
-                  'Sofortige Demo-Möglichkeiten'
+                  'Antwortet sofort',
+                  'Zeigt Branchen-Use Cases',
+                  'Demo jederzeit verfügbar'
                 ].map((feature, index) => (
                   <li key={index} className="flex items-start gap-3 text-gray-300">
-                    <span className="text-did-orange font-bold mt-1">✓</span>
-                    <span>{feature}</span>
+                    <span className="text-did-orange font-bold text-xl mt-1">•</span>
+                    <span className="text-lg font-medium">{feature}</span>
                   </li>
                 ))}
               </ul>
@@ -118,14 +126,14 @@ function renderKAMTemplate(
             </div>
           </Card>
 
-          {/* Personal Contact Card */}
-          <Card className="bg-did-dark border-gray-800 overflow-hidden hover:border-did-orange transition-all duration-300 hover:-translate-y-1">
+          {/* Personal Contact Card - Below Ember Demo */}
+          <Card className="bg-did-dark border-gray-800 overflow-hidden hover:border-did-orange transition-all duration-300 hover:-translate-y-1 max-w-2xl mx-auto">
             <div className="bg-gradient-to-br from-did-orange/10 to-transparent p-8 border-b border-gray-800">
               <div className="text-did-orange text-sm font-semibold uppercase tracking-wider mb-4">
                 Persönlicher Kontakt
               </div>
-              <h2 className="text-3xl font-bold text-white mb-2">Sales Experte</h2>
-              <p className="text-gray-300 text-lg">Individuelle Beratung und maßgeschneiderte Lösungen</p>
+              <h2 className="text-3xl font-bold text-white mb-2">Key Account Manager</h2>
+              <p className="text-gray-300 text-lg">Für individuelle Beratung und persönliche Lösungen stehe ich Ihnen zur Verfügung.</p>
             </div>
             <div className="p-8">
               
