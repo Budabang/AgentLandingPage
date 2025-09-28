@@ -7,6 +7,8 @@ import { type LandingPage } from '@shared/schema';
 import { X } from 'lucide-react';
 import simpleshowLogo from '@assets/logo_simpleshow_D-ID_V2_1758761504859.png';
 import aiAvatarBg from '@assets/lukasdertester_hnliches_Bild._Es_geht_um_AI_Avatare_--ar_21_-_039b4986-77e9-421a-bc33-342a9acecc2b_0_1758849640090.png';
+import didLogo from '@assets/D-iD Logo_1759018172354.png';
+import agentThumbnail from '@assets/thumbnail (3)_1759018178357.png';
 
 // KAM Template - Professional design matching provided example
 function renderKAMTemplate(
@@ -30,13 +32,11 @@ function renderKAMTemplate(
       <nav className="bg-black/90 backdrop-blur-xl border-b border-gray-800 py-6 relative z-10">
         <div className="max-w-6xl mx-auto px-8 flex justify-between items-center">
           <div className="flex items-center">
-            {landingPage.logoUrl && (
-              <img 
-                src={landingPage.logoUrl} 
-                alt="D-ID Logo" 
-                className="h-8 object-contain"
-              />
-            )}
+            <img 
+              src={didLogo} 
+              alt="D-ID Logo" 
+              className="h-8 object-contain"
+            />
           </div>
           <Button
             onClick={() => window.open(landingPage.meetingLink, '_blank')}
@@ -64,15 +64,11 @@ function renderKAMTemplate(
 
         {/* D-ID Logo Display */}
         <div className="text-center my-12">
-          {landingPage.logoUrl ? (
-            <img 
-              src={landingPage.logoUrl} 
-              alt="D-ID" 
-              className="h-16 mx-auto opacity-90"
-            />
-          ) : (
-            <h2 className="text-did-orange text-5xl font-bold">D-ID</h2>
-          )}
+          <img 
+            src={didLogo} 
+            alt="D-ID" 
+            className="h-16 mx-auto opacity-90"
+          />
         </div>
 
         {/* Main Grid */}
@@ -88,6 +84,15 @@ function renderKAMTemplate(
               <p className="text-gray-300 text-lg">Sofortige Antworten auf Ihre Fragen</p>
             </div>
             <div className="p-8">
+              {/* Agent Thumbnail */}
+              <div className="flex justify-center mb-6">
+                <img 
+                  src={agentThumbnail} 
+                  alt="D-ID AI Agent" 
+                  className="w-24 h-24 rounded-full object-cover border-2 border-did-orange shadow-lg"
+                />
+              </div>
+              
               <ul className="space-y-3 mb-8">
                 {[
                   'Produktinformationen und Preise',
