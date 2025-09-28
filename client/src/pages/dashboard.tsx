@@ -54,6 +54,7 @@ export default function Dashboard() {
       kamPosition: '',
       kamDescription: '',
       linkedinUrl: '',
+      salesPersonImageUrl: '',
     },
   });
 
@@ -146,6 +147,9 @@ export default function Dashboard() {
       if (!data.videoUrl || data.videoUrl.trim() === '') {
         delete updateData.videoUrl;
       }
+      if (!data.salesPersonImageUrl || data.salesPersonImageUrl.trim() === '') {
+        delete updateData.salesPersonImageUrl;
+      }
       
       updateMutation.mutate({ id: editingPage.id, data: updateData });
     } else {
@@ -170,6 +174,7 @@ export default function Dashboard() {
       kamPosition: page.kamPosition || '',
       kamDescription: page.kamDescription || '',
       linkedinUrl: page.linkedinUrl || '',
+      salesPersonImageUrl: page.salesPersonImageUrl || '',
     });
   };
 

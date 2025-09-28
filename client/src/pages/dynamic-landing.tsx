@@ -131,9 +131,17 @@ function renderKAMTemplate(
               
               {/* Profile Section */}
               <div className="flex items-center gap-6 mb-8">
-                <div className="w-20 h-20 rounded-full bg-gradient-to-br from-did-orange to-orange-600 flex items-center justify-center text-white text-2xl font-bold flex-shrink-0">
-                  {landingPage.kamName ? landingPage.kamName.split(' ').map(n => n[0]).join('') : 'KM'}
-                </div>
+                {landingPage.salesPersonImageUrl ? (
+                  <img 
+                    src={landingPage.salesPersonImageUrl} 
+                    alt={landingPage.kamName || 'Sales Person'} 
+                    className="w-20 h-20 rounded-full object-cover border-3 border-did-orange shadow-lg flex-shrink-0"
+                  />
+                ) : (
+                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-did-orange to-orange-600 flex items-center justify-center text-white text-2xl font-bold flex-shrink-0">
+                    {landingPage.kamName ? landingPage.kamName.split(' ').map(n => n[0]).join('') : 'KM'}
+                  </div>
+                )}
                 <div>
                   <h3 className="text-2xl font-semibold text-white mb-1">
                     {landingPage.kamName || 'Key Account Manager'}
