@@ -358,6 +358,19 @@ export default function Dashboard() {
                         />
                       </div>
                       
+                      <div>
+                        <Label htmlFor="salesPersonImageUrl" className="text-white font-semibold">Ihr Profilbild</Label>
+                        <Input
+                          id="salesPersonImageUrl"
+                          placeholder="https://example.com/ihr-foto.jpg"
+                          {...form.register('salesPersonImageUrl')}
+                          className="bg-black border-gray-600 text-white"
+                        />
+                        <p className="text-sm text-gray-400 mt-1">
+                          Optional: URL zu Ihrem individuellen Profilbild
+                        </p>
+                      </div>
+                      
                       <div className="md:col-span-2">
                         <Label htmlFor="kamDescription" className="text-white font-semibold">Kurze Beschreibung</Label>
                         <Textarea
