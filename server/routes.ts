@@ -66,10 +66,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const id = parseInt(req.params.id);
       
-      // Create a partial update schema that allows optional logoUrl for updates
-      const updateSchema = insertLandingPageSchema.partial().extend({
-        // Only validate logoUrl if it's provided (not empty)
-        logoUrl: z.string().url("Please enter a valid URL for the logo").min(1, "Logo URL is required").optional()
+      // Create a flexible update schema for partial updates
+      const updateSchema = z.object({
+        slug: z.string().min(1, "Slug is required").optional(),
+        templateType: z.enum(["customer", "kam"]).optional(),
+        companyName: z.string().optional(),
+        companyWebsite: z.string().optional(),
+        logoUrl: z.string().url("Please enter a valid URL for the logo").optional().or(z.literal("")),
+        thumbnailUrl: z.string().optional(),
+        videoUrl: z.string().optional(),
+        embedCode: z.string().min(1, "Embed code is required").optional(),
+        meetingLink: z.string().url("Please enter a valid meeting link").optional(),
+        kamName: z.string().optional(),
+        kamPosition: z.string().optional(),
+        kamDescription: z.string().optional(),
+        linkedinUrl: z.string().url("Please enter a valid LinkedIn URL").optional().or(z.literal("")),
+        salesPersonImageUrl: z.string().url("Please enter a valid image URL").optional().or(z.literal("")),
       });
       
       const validatedData = updateSchema.parse(req.body);
@@ -93,6 +105,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(updatedLandingPage);
     } catch (error) {
       if (error instanceof z.ZodError) {
+        console.error("Validation errors:", error.errors);
         return res.status(400).json({ message: "Validation error", errors: error.errors });
       }
       console.error("Error updating landing page:", error);
