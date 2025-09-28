@@ -75,8 +75,8 @@ function renderKAMTemplate(
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
           
           {/* AI Agent Card */}
-          <Card className="bg-gray-900 border-gray-700 overflow-hidden hover:border-did-orange transition-all duration-300 hover:-translate-y-1">
-            <div className="bg-gradient-to-br from-did-orange/10 to-transparent p-8 border-b border-gray-700">
+          <Card className="bg-did-dark border-gray-800 overflow-hidden hover:border-did-orange transition-all duration-300 hover:-translate-y-1">
+            <div className="bg-gradient-to-br from-did-orange/10 to-transparent p-8 border-b border-gray-800">
               <div className="text-did-orange text-sm font-semibold uppercase tracking-wider mb-4">
                 24/7 Verfügbar
               </div>
@@ -84,12 +84,12 @@ function renderKAMTemplate(
               <p className="text-gray-300 text-lg">Sofortige Antworten auf Ihre Fragen</p>
             </div>
             <div className="p-8">
-              {/* Agent Thumbnail */}
-              <div className="flex justify-center mb-6">
+              {/* Agent Thumbnail - Much Larger */}
+              <div className="flex justify-center mb-8">
                 <img 
                   src={agentThumbnail} 
                   alt="D-ID AI Agent" 
-                  className="w-24 h-24 rounded-full object-cover border-2 border-did-orange shadow-lg"
+                  className="w-40 h-40 rounded-full object-cover border-4 border-did-orange shadow-2xl"
                 />
               </div>
               
@@ -119,8 +119,8 @@ function renderKAMTemplate(
           </Card>
 
           {/* Personal Contact Card */}
-          <Card className="bg-gray-900 border-gray-700 overflow-hidden hover:border-did-orange transition-all duration-300 hover:-translate-y-1">
-            <div className="bg-gradient-to-br from-did-orange/10 to-transparent p-8 border-b border-gray-700">
+          <Card className="bg-did-dark border-gray-800 overflow-hidden hover:border-did-orange transition-all duration-300 hover:-translate-y-1">
+            <div className="bg-gradient-to-br from-did-orange/10 to-transparent p-8 border-b border-gray-800">
               <div className="text-did-orange text-sm font-semibold uppercase tracking-wider mb-4">
                 Persönlicher Kontakt
               </div>
