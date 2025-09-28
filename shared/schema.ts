@@ -24,6 +24,7 @@ export const landingPages = pgTable("landing_pages", {
   kamPosition: text("kam_position"), // Position/title
   kamDescription: text("kam_description"), // Short description
   linkedinUrl: text("linkedin_url"), // LinkedIn profile URL
+  salesPersonImageUrl: text("sales_person_image_url"), // Individual sales person photo
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -50,6 +51,7 @@ export const insertLandingPageSchema = z.object({
   kamPosition: z.string().optional(),
   kamDescription: z.string().optional(),
   linkedinUrl: z.string().url("Please enter a valid LinkedIn URL").optional().or(z.literal("")),
+  salesPersonImageUrl: z.string().url("Please enter a valid image URL").optional().or(z.literal("")),
 }).refine((data) => {
   // Validate required fields based on template type
   if (data.templateType === "customer") {
