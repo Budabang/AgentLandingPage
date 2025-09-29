@@ -58,9 +58,19 @@ function renderKAMTemplate(
         
         {/* Hero Section */}
         <section className="text-center mb-16">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-8 leading-tight">
             Hier erleben Sie <span className="text-did-orange">Ember</span>, unseren D-ID AI Agenten, im praktischen Einsatz.
           </h1>
+          
+          {/* Ember Avatar between title and text */}
+          <div className="flex justify-center mb-8">
+            <img 
+              src={agentThumbnail} 
+              alt="Ember - D-ID AI Agent" 
+              className="w-32 h-32 rounded-full object-cover border-4 border-did-orange shadow-2xl"
+            />
+          </div>
+          
           <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed mb-4">
             Ember liefert Ihnen sofortige Antworten auf alle Fragen rund um D-ID Technologie und zeigt konkrete Use Cases aus verschiedenen Branchen. 
           </p>
@@ -68,15 +78,6 @@ function renderKAMTemplate(
             Erleben Sie selbst, wie einfach sich unsere AI-Agents in Ihre bestehenden Systeme integrieren lassen und wie natürlich die Interaktion mit Ihren Kunden wird.
           </p>
         </section>
-
-        {/* D-ID Logo Display */}
-        <div className="text-center my-12">
-          <img 
-            src={didLogo} 
-            alt="D-ID" 
-            className="h-16 mx-auto opacity-90"
-          />
-        </div>
 
         {/* Main Content - Ensuring proper journey flow */}
         <div className="space-y-12 mb-16">
