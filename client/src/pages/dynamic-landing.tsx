@@ -77,7 +77,7 @@ function renderKAMTemplate(
         {/* Main Content */}
         <div className="space-y-12 mb-16">
 
-          {/* YouCanBookMe Booking Widget */}
+          {/* Contact Person & Booking Widget */}
           <Card className="bg-did-dark border-gray-800 overflow-hidden hover:border-did-orange transition-all duration-300 hover:-translate-y-1 max-w-4xl mx-auto">
             <div className="bg-gradient-to-br from-did-orange/10 to-transparent p-8 border-b border-gray-800">
               <div className="text-did-orange text-sm font-semibold uppercase tracking-wider mb-4">
@@ -86,8 +86,37 @@ function renderKAMTemplate(
               <h2 className="text-3xl font-bold text-white mb-2">Meeting buchen</h2>
               <p className="text-gray-300 text-lg">Buchen Sie direkt einen Termin für individuelle Beratung und persönliche Lösungen.</p>
             </div>
+
+            {/* Contact Person Section */}
+            {(landingPage.kamName || landingPage.kamPosition || landingPage.salesPersonImageUrl) && (
+              <div className="p-8 border-b border-gray-800">
+                <div className="flex flex-col sm:flex-row items-center gap-6 bg-gradient-to-r from-gray-800/50 to-transparent rounded-xl p-6">
+                  {landingPage.salesPersonImageUrl && (
+                    <img 
+                      src={landingPage.salesPersonImageUrl} 
+                      alt={landingPage.kamName || 'Contact'}
+                      className="w-24 h-24 rounded-full object-cover border-4 border-did-orange shadow-lg flex-shrink-0"
+                      data-testid="contact-image"
+                    />
+                  )}
+                  <div className="text-center sm:text-left">
+                    {landingPage.kamName && (
+                      <h3 className="text-2xl font-bold text-white mb-1" data-testid="contact-name">
+                        {landingPage.kamName}
+                      </h3>
+                    )}
+                    {landingPage.kamPosition && (
+                      <p className="text-did-orange text-lg font-medium" data-testid="contact-title">
+                        {landingPage.kamPosition}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* YouCanBookMe Booking Widget */}
             <div className="p-8">
-              {/* YouCanBookMe Embed */}
               <div 
                 id="ycb-booking-container"
                 className="min-h-[600px] bg-white rounded-lg p-4"
