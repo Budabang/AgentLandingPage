@@ -35,7 +35,7 @@ function renderKAMTemplate(
             <img 
               src={didLogo} 
               alt="D-ID Logo" 
-              className="h-8 object-contain"
+              className="h-12 object-contain"
             />
           </div>
           <Button
