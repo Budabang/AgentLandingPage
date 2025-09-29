@@ -77,65 +77,25 @@ function renderKAMTemplate(
         {/* Main Content */}
         <div className="space-y-12 mb-16">
 
-          {/* Personal Contact Card */}
-          <Card className="bg-did-dark border-gray-800 overflow-hidden hover:border-did-orange transition-all duration-300 hover:-translate-y-1 max-w-2xl mx-auto">
+          {/* YouCanBookMe Booking Widget */}
+          <Card className="bg-did-dark border-gray-800 overflow-hidden hover:border-did-orange transition-all duration-300 hover:-translate-y-1 max-w-4xl mx-auto">
             <div className="bg-gradient-to-br from-did-orange/10 to-transparent p-8 border-b border-gray-800">
               <div className="text-did-orange text-sm font-semibold uppercase tracking-wider mb-4">
                 Persönlicher Kontakt
               </div>
-              <h2 className="text-3xl font-bold text-white mb-2">Key Account Manager</h2>
-              <p className="text-gray-300 text-lg">Für individuelle Beratung und persönliche Lösungen stehe ich Ihnen zur Verfügung.</p>
+              <h2 className="text-3xl font-bold text-white mb-2">Meeting buchen</h2>
+              <p className="text-gray-300 text-lg">Buchen Sie direkt einen Termin für individuelle Beratung und persönliche Lösungen.</p>
             </div>
             <div className="p-8">
-              
-              {/* Profile Section */}
-              <div className="flex items-center gap-6 mb-8">
-                {landingPage.salesPersonImageUrl ? (
-                  <img 
-                    src={landingPage.salesPersonImageUrl} 
-                    alt={landingPage.kamName || 'Sales Person'} 
-                    className="w-20 h-20 rounded-full object-cover border-3 border-did-orange shadow-lg flex-shrink-0"
-                  />
-                ) : (
-                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-did-orange to-orange-600 flex items-center justify-center text-white text-2xl font-bold flex-shrink-0">
-                    {landingPage.kamName ? landingPage.kamName.split(' ').map(n => n[0]).join('') : 'KM'}
-                  </div>
-                )}
-                <div>
-                  <h3 className="text-2xl font-semibold text-white mb-1">
-                    {landingPage.kamName || 'Key Account Manager'}
-                  </h3>
-                  <p className="text-did-orange font-medium mb-1">
-                    {landingPage.kamPosition || 'Senior Sales Expert'}
-                  </p>
-                  <p className="text-gray-400 text-sm">D-ID</p>
-                </div>
-              </div>
-
-              {/* Contact Information */}
-              <div className="space-y-4 mb-8">
-                <div className="flex items-center gap-4 text-gray-300 py-3 border-b border-gray-700/50">
-                  <span className="text-did-orange text-xl w-6">📧</span>
-                  <span>Direkter E-Mail-Kontakt</span>
-                </div>
-                <div className="flex items-center gap-4 text-gray-300 py-3 border-b border-gray-700/50">
-                  <span className="text-did-orange text-xl w-6">📱</span>
-                  <span>Persönliche Beratung</span>
-                </div>
-                <div className="flex items-center gap-4 text-gray-300 py-3 border-b border-gray-700/50">
-                  <span className="text-did-orange text-xl w-6">🗓️</span>
-                  <span>Flexible Terminbuchung</span>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <Button
-                  onClick={() => window.open(landingPage.meetingLink, '_blank')}
-                  className="w-full bg-did-orange hover-did-orange text-white font-semibold py-4 rounded-lg text-lg transition-all duration-200"
-                  data-testid="button-book-meeting"
-                >
-                  Meeting buchen
-                </Button>
+              {/* YouCanBookMe Embed */}
+              <div 
+                id="ycb-booking-container"
+                className="ycbm-d min-h-[600px] bg-white rounded-lg p-4"
+                data-domain="svengabbertmysimpleshow"
+                data-displaymode="auto"
+                data-testid="booking-widget"
+              >
+                <p className="text-gray-500 text-center py-8">Booking-Widget wird geladen...</p>
               </div>
             </div>
           </Card>
@@ -443,6 +403,23 @@ export default function DynamicLanding() {
       `;
       document.head.appendChild(customStyles);
       
+      // Load YouCanBookMe script for KAM template
+      if (landingPage.templateType === 'kam') {
+        // Check if script is already loaded to avoid duplicates
+        const existingYcbScript = document.querySelector('script[src="https://embed.ycb.me"]');
+        if (!existingYcbScript) {
+          const ycbScript = document.createElement('script');
+          ycbScript.src = 'https://embed.ycb.me';
+          ycbScript.async = true;
+          ycbScript.setAttribute('data-domain', 'svengabbertmysimpleshow');
+          ycbScript.setAttribute('data-displaymode', 'auto');
+          document.head.appendChild(ycbScript);
+          
+          console.log('YouCanBookMe script loaded for KAM template');
+        }
+      }
+      
+      
       // Function to activate the D-ID agent by clicking its button
       const activateAgent = () => {
         // Find and click the actual D-ID agent button/trigger
@@ -544,9 +521,20 @@ export default function DynamicLanding() {
         if (existingScript) {
           document.head.removeChild(existingScript);
         }
+        
+        // Cleanup YouCanBookMe script
+        const ycbScript = document.querySelector('script[src="https://embed.ycb.me"]');
+        if (ycbScript) {
+          document.head.removeChild(ycbScript);
+        }
+        
+        
         if (customStyles && document.head.contains(customStyles)) {
           document.head.removeChild(customStyles);
         }
+        
+        // Remove event listener
+        window.removeEventListener('activateAgent', handleActivateAgent);
       };
     }
   }, [landingPage]);
