@@ -90,13 +90,9 @@ function renderKAMTemplate(
               {/* YouCanBookMe Embed */}
               <div 
                 id="ycb-booking-container"
-                className="ycbm-d min-h-[600px] bg-white rounded-lg p-4"
-                data-domain="svengabbertmysimpleshow"
-                data-displaymode="auto"
+                className="min-h-[600px] bg-white rounded-lg p-4"
                 data-testid="booking-widget"
-              >
-                <p className="text-gray-500 text-center py-8">Booking-Widget wird geladen...</p>
-              </div>
+              />
             </div>
           </Card>
         </div>
@@ -403,19 +399,19 @@ export default function DynamicLanding() {
       `;
       document.head.appendChild(customStyles);
       
-      // Load YouCanBookMe script for KAM template
+      // Load YouCanBookMe embed code for KAM template
       if (landingPage.templateType === 'kam') {
-        // Check if script is already loaded to avoid duplicates
-        const existingYcbScript = document.querySelector('script[src="https://embed.ycb.me"]');
-        if (!existingYcbScript) {
+        const container = document.getElementById('ycb-booking-container');
+        if (container) {
+          // Create and insert the script element directly
           const ycbScript = document.createElement('script');
           ycbScript.src = 'https://embed.ycb.me';
           ycbScript.async = true;
           ycbScript.setAttribute('data-domain', 'svengabbertmysimpleshow');
           ycbScript.setAttribute('data-displaymode', 'auto');
-          document.head.appendChild(ycbScript);
+          container.appendChild(ycbScript);
           
-          console.log('YouCanBookMe script loaded for KAM template');
+          console.log('YouCanBookMe embed code inserted into container');
         }
       }
       
@@ -522,10 +518,10 @@ export default function DynamicLanding() {
           document.head.removeChild(existingScript);
         }
         
-        // Cleanup YouCanBookMe script
-        const ycbScript = document.querySelector('script[src="https://embed.ycb.me"]');
-        if (ycbScript) {
-          document.head.removeChild(ycbScript);
+        // Cleanup YouCanBookMe embed
+        const ycbContainer = document.getElementById('ycb-booking-container');
+        if (ycbContainer) {
+          ycbContainer.innerHTML = '';
         }
         
         
