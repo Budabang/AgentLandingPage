@@ -320,30 +320,7 @@ export default function DynamicLanding() {
     return null;
   };
   
-  // Helper function to ensure widget visibility (handles lazy widget creation)
-  const ensureWidgetVisible = (maxRetries = 5, delay = 500): Promise<boolean> => {
-    return new Promise((resolve) => {
-      let retries = 0;
-      
-      const checkAndActivate = () => {
-        const didWidget = document.querySelector('[data-name="did-agent"]');
-        if (didWidget) {
-          didWidget.classList.add('agent-activated');
-          console.log('D-ID widget found and activated');
-          resolve(true);
-        } else if (retries < maxRetries) {
-          retries++;
-          console.log(`D-ID widget not found, retrying in ${delay}ms (${retries}/${maxRetries})`);
-          setTimeout(checkAndActivate, delay);
-        } else {
-          console.warn('D-ID widget was not created after maximum retries');
-          resolve(false);
-        }
-      };
-      
-      checkAndActivate();
-    });
-  };
+  // D-ID agent is now always visible by default - no need for ensureWidgetVisible
 
   // Function to activate the D-ID agent by clicking its specific button
   const activateAgent = () => {
@@ -361,14 +338,6 @@ export default function DynamicLanding() {
       if (button instanceof HTMLElement && isElementVisible(button)) {
         console.log(`D-ID agent button found via selector: ${selector}`, button);
         button.click();
-        
-        // Handle both immediate and lazy widget creation
-        ensureWidgetVisible().then(success => {
-          if (!success) {
-            console.warn('Widget activation may have failed');
-          }
-        });
-        
         console.log('D-ID agent button clicked successfully');
         return;
       }
@@ -398,7 +367,6 @@ export default function DynamicLanding() {
       if (visibleButton) {
         console.log('Visible button found in D-ID widget:', visibleButton);
         visibleButton.click();
-        didWidget.classList.add('agent-activated');
         console.log('D-ID agent activated via widget button');
         return;
       }
@@ -407,7 +375,6 @@ export default function DynamicLanding() {
       if (isElementVisible(didWidget)) {
         console.log('No visible button found, clicking D-ID widget directly');
         didWidget.click();
-        didWidget.classList.add('agent-activated');
         return;
       }
     }
@@ -428,10 +395,6 @@ export default function DynamicLanding() {
         if (button instanceof HTMLElement && isElementVisible(button)) {
           console.log(`Visible D-ID button found globally via ${selector}:`, button);
           button.click();
-          
-          // Handle both immediate and lazy widget creation
-          ensureWidgetVisible();
-          
           console.log('D-ID agent button clicked successfully');
           return;
         }
@@ -445,13 +408,6 @@ export default function DynamicLanding() {
       if (retryButton instanceof HTMLElement && isElementVisible(retryButton)) {
         console.log('D-ID agent button found on retry:', retryButton);
         retryButton.click();
-        
-        // Handle both immediate and lazy widget creation
-        ensureWidgetVisible().then(success => {
-          if (!success) {
-            console.warn('Widget activation may have failed');
-          }
-        });
       } else {
         console.error('D-ID agent activation failed: No visible, clickable agent button found');
       }
@@ -969,14 +925,8 @@ export default function DynamicLanding() {
       // Event listener for agent activation
       const handleActivateAgent = () => {
         activateAgent();
-        // Also ensure widget becomes visible for event-driven activation
-        ensureWidgetVisible().then(success => {
-          if (success) {
-            console.log('Widget activated via event listener');
-          } else {
-            console.warn('Widget activation via event listener may have failed');
-          }
-        });
+        // Agent is now always visible, no need to ensure visibility
+        console.log('Agent activation event triggered');
       };
       
       // Add event listener for thumbnail click
