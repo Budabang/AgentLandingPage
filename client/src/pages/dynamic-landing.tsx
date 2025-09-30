@@ -11,7 +11,7 @@ import aiAvatarBg from '@assets/lukasdertester_hnliches_Bild._Es_geht_um_AI_Avat
 import didLogo from '@assets/D-iD Logo_1759018172354.png';
 import agentThumbnail from '@assets/thumbnail (3)_1759018178357.png';
 
-// KAM Template - Professional design matching provided example
+// KAM Template - Embedded Avatar Style Interface
 function renderKAMTemplate(
   landingPage: LandingPage, 
   isVideoPlaying: boolean, 
@@ -28,290 +28,224 @@ function renderKAMTemplate(
   setAudioEnabled: (enabled: boolean) => void,
   isRecording: boolean,
   toggleSpeechRecognition: () => void,
-  speechSupported: boolean
+  speechSupported: boolean,
+  isChatOpen: boolean,
+  setIsChatOpen: (open: boolean) => void
 ) {
   return (
-    <div className="min-h-screen bg-did-black text-white relative">
-      {/* Dot Pattern Background */}
-      <div 
-        className="fixed top-0 left-0 w-full h-full opacity-30 z-0"
-        style={{
-          backgroundImage: 'radial-gradient(circle, #1a1a1a 1px, transparent 1px)',
-          backgroundSize: '30px 30px'
-        }}
-      ></div>
-
-      {/* Navigation */}
-      <nav className="bg-black/90 backdrop-blur-xl border-b border-gray-800 py-6 relative z-10">
-        <div className="max-w-6xl mx-auto px-8 flex justify-between items-center">
-          <div className="flex items-center">
-            <img 
-              src={didLogo} 
-              alt="D-ID Logo" 
-              className="h-12 object-contain"
-            />
-          </div>
-          <Button
-            onClick={() => window.open(landingPage.meetingLink, '_blank')}
-            className="bg-transparent border-2 border-did-orange text-did-orange hover:bg-did-orange hover:text-white font-semibold px-6 py-3 rounded-lg transition-all duration-200"
-            data-testid="button-nav-contact"
-          >
-            Meeting buchen
-          </Button>
-        </div>
-      </nav>
-
-      {/* Main Container */}
-      <div className="max-w-6xl mx-auto px-8 py-16 relative z-10">
-        
-        {/* Hero Section */}
-        <section className="text-center mb-16">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-12 leading-tight">
-            Hier erleben Sie <span className="text-did-orange">Amber</span>, unseren D-ID AI Agenten, im praktischen Einsatz.
-          </h1>
+    <div className="min-h-screen bg-did-black text-white relative flex">
+      {/* Main Video Container - Full Width */}
+      <div className={`flex-1 relative ${isChatOpen ? 'mr-96' : ''} transition-all duration-300`}>
+        {/* D-ID Agent Video */}
+        <div className="relative h-screen">
+          <video 
+            id="did-stream-video"
+            autoPlay
+            muted
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover"
+            style={{ zIndex: 1 }}
+            data-testid="agent-video"
+          />
+          <video 
+            id="did-idle-video"
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover"
+            style={{ zIndex: 2 }}
+            data-testid="agent-idle-video"
+          />
           
-          {/* D-ID Agent SDK Video Container */}
-          <div className="max-w-3xl mx-auto mb-12">
-            <div 
-              id="did-agent-video-wrapper"
-              className="relative rounded-2xl overflow-hidden shadow-2xl bg-gray-900"
-              style={{ aspectRatio: '16/9' }}
+          {/* Audio Enable Overlay */}
+          {!audioEnabled && (
+            <button
+              onClick={() => {
+                const videoEl = document.getElementById('did-stream-video') as HTMLVideoElement;
+                if (videoEl) {
+                  videoEl.muted = false;
+                  videoEl.play().catch(e => console.log('Play failed:', e));
+                  setAudioEnabled(true);
+                  console.log('Audio enabled by user interaction');
+                }
+              }}
+              className="absolute inset-0 w-full h-full bg-black/30 hover:bg-black/40 flex items-center justify-center transition-all duration-200 cursor-pointer"
+              style={{ zIndex: 9 }}
+              data-testid="button-enable-audio"
             >
-              <video 
-                id="did-stream-video"
-                autoPlay
-                muted
-                playsInline
-                className="absolute inset-0 w-full h-full object-cover"
-                style={{ zIndex: 1 }}
-                data-testid="agent-video"
-              />
-              <video 
-                id="did-idle-video"
-                autoPlay
-                muted
-                loop
-                playsInline
-                className="absolute inset-0 w-full h-full object-cover"
-                style={{ zIndex: 2 }}
-                data-testid="agent-idle-video"
-              />
-              <div 
-                id="did-connection-status"
-                className="absolute top-4 right-4 px-4 py-2 rounded-full bg-black/50 backdrop-blur-sm text-sm font-medium text-white"
-                style={{ zIndex: 10 }}
-                data-testid="connection-status"
-              >
-                Verbinde...
+              <div className="bg-did-orange text-white px-8 py-4 rounded-xl font-semibold text-lg shadow-2xl">
+                🔊 Klicken für Audio
               </div>
-              
-              {/* Audio Enable Overlay */}
-              {!audioEnabled && (
-                <button
-                  onClick={() => {
-                    const videoEl = document.getElementById('did-stream-video') as HTMLVideoElement;
-                    if (videoEl) {
-                      videoEl.muted = false;
-                      videoEl.play().catch(e => console.log('Play failed:', e));
-                      setAudioEnabled(true);
-                      console.log('Audio enabled by user interaction');
-                    }
-                  }}
-                  className="absolute inset-0 w-full h-full bg-black/30 hover:bg-black/40 flex items-center justify-center transition-all duration-200 cursor-pointer"
-                  style={{ zIndex: 9 }}
-                  data-testid="button-enable-audio"
-                >
-                  <div className="bg-did-orange text-white px-8 py-4 rounded-xl font-semibold text-lg shadow-2xl">
-                    🔊 Klicken für Audio
-                  </div>
-                </button>
+            </button>
+          )}
+          
+          {/* Top Controls */}
+          <div className="absolute top-6 right-6 flex gap-3" style={{ zIndex: 10 }}>
+            <div className="bg-gray-800/80 backdrop-blur-sm px-4 py-2 rounded-lg text-sm font-medium">
+              DE
+            </div>
+            <button className="bg-gray-800/80 backdrop-blur-sm px-3 py-2 rounded-lg hover:bg-gray-700/80 transition-colors">
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414zm-2.829 2.828a1 1 0 011.415 0A5.983 5.983 0 0115 10a5.984 5.984 0 01-1.757 4.243 1 1 0 01-1.415-1.415A3.984 3.984 0 0013 10a3.983 3.983 0 00-1.172-2.828 1 1 0 010-1.415z" />
+              </svg>
+            </button>
+          </div>
+          
+          {/* Avatar Name - Bottom Left */}
+          <div className="absolute bottom-24 left-6" style={{ zIndex: 10 }}>
+            <h3 className="text-2xl font-semibold text-white drop-shadow-lg">Ambassador Amber</h3>
+          </div>
+          
+          {/* Bottom Controls */}
+          <div className="absolute bottom-6 left-0 right-0 flex items-center justify-center gap-6" style={{ zIndex: 10 }}>
+            {/* Microphone Button */}
+            {speechSupported && (
+              <button
+                onClick={toggleSpeechRecognition}
+                className={`w-14 h-14 rounded-full flex items-center justify-center transition-all duration-200 ${
+                  isRecording ? 'bg-red-600 hover:bg-red-700' : 'bg-gray-800/80 hover:bg-gray-700/80 backdrop-blur-sm'
+                }`}
+                data-testid="button-microphone"
+              >
+                <Mic className="w-6 h-6 text-white" />
+              </button>
+            )}
+            
+            {/* Center Area - Audio Visualization or "Talk to interrupt" */}
+            <div className="flex items-center justify-center min-w-[200px]">
+              {isRecording ? (
+                <div className="flex items-center gap-1">
+                  {[...Array(10)].map((_, i) => (
+                    <div
+                      key={i}
+                      className="w-1 bg-white rounded-full animate-pulse"
+                      style={{
+                        height: `${Math.random() * 24 + 8}px`,
+                        animationDelay: `${i * 0.1}s`,
+                        animationDuration: '0.6s'
+                      }}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <span className="text-white/80 text-sm font-medium">Talk to interrupt</span>
               )}
             </div>
             
-            {/* Chat Interface */}
-            <div className="mt-8 max-w-2xl mx-auto">
-              <div className="bg-gray-900/50 border border-gray-800 rounded-xl overflow-hidden">
-                {/* Chat Messages */}
-                <div 
-                  className="h-64 overflow-y-auto p-4 space-y-3"
-                  data-testid="chat-messages"
-                >
-                  {chatMessages.length === 0 ? (
-                    <div className="text-center text-gray-500 py-8">
-                      <p>Stellen Sie Amber eine Frage...</p>
-                    </div>
-                  ) : (
-                    chatMessages.map((msg, idx) => (
-                      <div 
-                        key={idx}
-                        className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-                      >
-                        <div 
-                          className={`max-w-[80%] px-4 py-2 rounded-lg ${
-                            msg.role === 'user' 
-                              ? 'bg-did-orange text-white' 
-                              : 'bg-gray-800 text-gray-100'
-                          }`}
-                          data-testid={`chat-message-${msg.role}-${idx}`}
-                        >
-                          {msg.text}
-                        </div>
-                      </div>
-                    ))
-                  )}
-                  {isAgentSpeaking && (
-                    <div className="flex justify-start">
-                      <div className="bg-gray-800 text-gray-100 px-4 py-2 rounded-lg">
-                        <div className="flex space-x-1">
-                          <div className="w-2 h-2 bg-did-orange rounded-full animate-bounce" style={{animationDelay: '0ms'}}></div>
-                          <div className="w-2 h-2 bg-did-orange rounded-full animate-bounce" style={{animationDelay: '150ms'}}></div>
-                          <div className="w-2 h-2 bg-did-orange rounded-full animate-bounce" style={{animationDelay: '300ms'}}></div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-                
-                {/* Chat Input */}
-                <div className="border-t border-gray-800 p-4">
-                  <form 
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      if (chatInput.trim() && agentManagerRef.current) {
-                        // Enable audio on first chat send if not already enabled
-                        if (!audioEnabled) {
-                          const videoEl = document.getElementById('did-stream-video') as HTMLVideoElement;
-                          if (videoEl) {
-                            videoEl.muted = false;
-                            videoEl.play().catch(err => console.log('Play failed:', err));
-                            setAudioEnabled(true);
-                            console.log('Audio enabled via chat send');
-                          }
-                        }
-                        
-                        setChatMessages(prev => [...prev, { role: 'user', text: chatInput }]);
-                        setIsAgentSpeaking(true);
-                        agentManagerRef.current.chat(chatInput);
-                        setChatInput('');
-                      }
-                    }}
-                    className="flex gap-2"
-                  >
-                    <input
-                      type="text"
-                      value={chatInput}
-                      onChange={(e) => setChatInput(e.target.value)}
-                      placeholder={isRecording ? "Sprechen Sie..." : "Nachricht eingeben..."}
-                      className="flex-1 bg-gray-800 text-white border border-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:border-did-orange"
-                      data-testid="input-chat"
-                      disabled={isRecording}
-                    />
-                    
-                    {/* Microphone Button */}
-                    {speechSupported && (
-                      <Button
-                        type="button"
-                        onClick={toggleSpeechRecognition}
-                        className={`${isRecording ? 'bg-red-600 hover:bg-red-700 animate-pulse' : 'bg-gray-700 hover:bg-gray-600'} text-white px-4 transition-all duration-200`}
-                        data-testid="button-microphone"
-                      >
-                        {isRecording ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
-                      </Button>
-                    )}
-                    
-                    <Button
-                      type="submit"
-                      disabled={!chatInput.trim() || !agentManagerRef.current || isRecording}
-                      className="bg-did-orange hover:bg-did-orange/90 text-white px-6 disabled:opacity-50"
-                      data-testid="button-send-chat"
-                    >
-                      Senden
-                    </Button>
-                  </form>
-                </div>
-              </div>
-            </div>
+            {/* Chat Button */}
+            <button
+              onClick={() => setIsChatOpen(!isChatOpen)}
+              className="w-14 h-14 rounded-full bg-gray-800/80 hover:bg-gray-700/80 backdrop-blur-sm flex items-center justify-center transition-all duration-200"
+              data-testid="button-toggle-chat"
+            >
+              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      {/* Chat Sidebar - Opens from right */}
+      {isChatOpen && (
+        <div className="fixed right-0 top-0 bottom-0 w-96 bg-white shadow-2xl z-50 flex flex-col">
+          {/* Chat Header */}
+          <div className="bg-white border-b border-gray-200 p-4 flex items-center justify-between">
+            <h3 className="text-xl font-semibold text-gray-900">Chat</h3>
+            <button
+              onClick={() => setIsChatOpen(false)}
+              className="text-gray-500 hover:text-gray-700 transition-colors"
+              data-testid="button-close-chat"
+            >
+              <X className="w-6 h-6" />
+            </button>
           </div>
           
-          <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed mb-4">
-            Amber liefert Ihnen sofortige Antworten auf alle Fragen rund um D-ID Technologie und zeigt konkrete Use Cases aus verschiedenen Branchen. 
-          </p>
-          <p className="text-lg text-gray-300 max-w-3xl mx-auto leading-relaxed">
-            Erleben Sie selbst, wie einfach sich unsere AI-Agents in Ihre bestehenden Systeme integrieren lassen und wie natürlich die Interaktion mit Ihren Kunden wird.
-          </p>
-        </section>
-
-        {/* Main Content */}
-        <div className="space-y-12 mb-16">
-
-          {/* Contact Person & Booking Widget */}
-          <Card className="bg-did-dark border-gray-800 overflow-hidden hover:border-did-orange transition-all duration-300 hover:-translate-y-1 max-w-4xl mx-auto">
-            <div className="bg-gradient-to-br from-did-orange/10 to-transparent p-8 border-b border-gray-800">
-              <div className="text-did-orange text-sm font-semibold uppercase tracking-wider mb-4">
-                Persönlicher Kontakt
+          {/* Chat Messages */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50" data-testid="chat-messages">
+            {chatMessages.length === 0 ? (
+              <div className="text-center text-gray-500 py-8">
+                <p>Hey, I'm Amber your D-ID Avatar — Here to sprinkle some avatar...</p>
               </div>
-              <h2 className="text-3xl font-bold text-white mb-2">Meeting buchen</h2>
-              <p className="text-gray-300 text-lg">Buchen Sie direkt einen Termin für individuelle Beratung und persönliche Lösungen.</p>
-            </div>
-
-            {/* Contact Person Section */}
-            {(landingPage.kamName || landingPage.kamPosition || landingPage.salesPersonImageUrl) && (
-              <div className="p-8 border-b border-gray-800">
-                <div className="flex flex-col sm:flex-row items-center gap-6 bg-gradient-to-r from-gray-800/50 to-transparent rounded-xl p-6">
-                  {landingPage.salesPersonImageUrl && (
-                    <img 
-                      src={landingPage.salesPersonImageUrl} 
-                      alt={landingPage.kamName || 'Contact'}
-                      className="w-24 h-24 rounded-full object-cover border-4 border-did-orange shadow-lg flex-shrink-0"
-                      data-testid="contact-image"
-                    />
-                  )}
-                  <div className="text-center sm:text-left">
-                    {landingPage.kamName && (
-                      <h3 className="text-2xl font-bold text-white mb-1" data-testid="contact-name">
-                        {landingPage.kamName}
-                      </h3>
-                    )}
-                    {landingPage.kamPosition && (
-                      <p className="text-did-orange text-lg font-medium" data-testid="contact-title">
-                        {landingPage.kamPosition}
-                      </p>
-                    )}
+            ) : (
+              chatMessages.map((msg, idx) => (
+                <div 
+                  key={idx}
+                  className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                >
+                  <div 
+                    className={`max-w-[80%] px-4 py-2 rounded-2xl ${
+                      msg.role === 'user' 
+                        ? 'bg-gray-200 text-gray-900' 
+                        : 'bg-white text-gray-900 border border-gray-200'
+                    }`}
+                    data-testid={`chat-message-${msg.role}-${idx}`}
+                  >
+                    {msg.text}
+                  </div>
+                </div>
+              ))
+            )}
+            {isAgentSpeaking && (
+              <div className="flex justify-start">
+                <div className="bg-white text-gray-900 px-4 py-2 rounded-2xl border border-gray-200">
+                  <div className="flex space-x-1">
+                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{animationDelay: '0ms'}}></div>
+                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{animationDelay: '150ms'}}></div>
+                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{animationDelay: '300ms'}}></div>
                   </div>
                 </div>
               </div>
             )}
-
-            {/* YouCanBookMe Booking Widget */}
-            <div className="p-8">
-              <div 
-                id="ycb-booking-container"
-                className="min-h-[600px] bg-white rounded-lg p-4"
-                data-testid="booking-widget"
+          </div>
+          
+          {/* Chat Input */}
+          <div className="border-t border-gray-200 p-4 bg-white">
+            <form 
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (chatInput.trim() && agentManagerRef.current) {
+                  if (!audioEnabled) {
+                    const videoEl = document.getElementById('did-stream-video') as HTMLVideoElement;
+                    if (videoEl) {
+                      videoEl.muted = false;
+                      videoEl.play().catch(err => console.log('Play failed:', err));
+                      setAudioEnabled(true);
+                    }
+                  }
+                  
+                  setChatMessages(prev => [...prev, { role: 'user', text: chatInput }]);
+                  setIsAgentSpeaking(true);
+                  agentManagerRef.current.chat(chatInput);
+                  setChatInput('');
+                }
+              }}
+              className="flex gap-2"
+            >
+              <input
+                type="text"
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                placeholder="Type your message here"
+                className="flex-1 bg-gray-100 text-gray-900 border-0 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-gray-300"
+                data-testid="input-chat"
               />
-            </div>
-          </Card>
+              <button
+                type="submit"
+                disabled={!chatInput.trim() || !agentManagerRef.current}
+                className="bg-gray-200 hover:bg-gray-300 text-gray-700 p-3 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                data-testid="button-send-chat"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                </svg>
+              </button>
+            </form>
+          </div>
         </div>
-
-        {/* Info Banner */}
-        <div className="bg-gradient-to-r from-did-orange/10 via-did-orange/5 to-transparent border border-did-orange rounded-xl p-8 text-center mb-16">
-          <h3 className="text-2xl font-semibold text-white mb-3">
-            Powered by D-ID Technology
-          </h3>
-          <p className="text-gray-300 text-lg">
-            Innovative AI-Lösungen für natürliche Gespräche und personalisierte Kundeninteraktionen
-          </p>
-        </div>
-      </div>
-
-      {/* Footer */}
-      <div className="bg-did-dark border-t border-gray-800 py-8 px-4 text-center relative z-10">
-        <div className="max-w-6xl mx-auto">
-          <p className="text-gray-400 text-lg">
-            Powered by <span className="text-did-orange font-semibold">simpleshow × D-ID</span>
-          </p>
-        </div>
-      </div>
+      )}
+      
     </div>
   );
 }
@@ -331,6 +265,9 @@ export default function DynamicLanding() {
   const [isRecording, setIsRecording] = useState(false);
   const recognitionRef = useRef<any>(null);
   const [speechSupported, setSpeechSupported] = useState(false);
+  
+  // Chat State
+  const [isChatOpen, setIsChatOpen] = useState(false);
 
   const { data: landingPage, isLoading, error } = useQuery<LandingPage>({
     queryKey: ['/api/landing-pages', slug],
@@ -725,7 +662,7 @@ export default function DynamicLanding() {
       setSpeechSupported(true);
       const recognition = new SpeechRecognition();
       
-      recognition.continuous = false; // Stop after each phrase
+      recognition.continuous = true; // Continuous listening mode - can speak continuously
       recognition.interimResults = true; // Show real-time results
       recognition.lang = 'de-DE'; // German language
       
@@ -1099,7 +1036,9 @@ export default function DynamicLanding() {
       setAudioEnabled,
       isRecording,
       toggleSpeechRecognition,
-      speechSupported
+      speechSupported,
+      isChatOpen,
+      setIsChatOpen
     );
   }
 
