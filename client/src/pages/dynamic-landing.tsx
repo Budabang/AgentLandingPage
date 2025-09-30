@@ -775,6 +775,18 @@ export default function DynamicLanding() {
     }
   };
 
+  // Auto-pause microphone when avatar is speaking to prevent echo
+  useEffect(() => {
+    if (!recognitionRef.current) return;
+    
+    if (isAgentSpeaking && isRecording) {
+      // Avatar is speaking and mic is on - stop mic to prevent echo
+      console.log('Pausing microphone - avatar is speaking');
+      recognitionRef.current.stop();
+      setIsRecording(false);
+    }
+  }, [isAgentSpeaking, isRecording]);
+
   // Old useEffect for non-KAM templates (customer template)
   useEffect(() => {
     if (!landingPage?.embedCode) return;
