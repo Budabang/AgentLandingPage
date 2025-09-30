@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { type LandingPage } from '@shared/schema';
-import { X } from 'lucide-react';
+import { X, Mic, MicOff } from 'lucide-react';
 import * as sdk from '@d-id/client-sdk';
 import simpleshowLogo from '@assets/logo_simpleshow_D-ID_V2_1758761504859.png';
 import aiAvatarBg from '@assets/lukasdertester_hnliches_Bild._Es_geht_um_AI_Avatare_--ar_21_-_039b4986-77e9-421a-bc33-342a9acecc2b_0_1758849640090.png';
@@ -25,7 +25,10 @@ function renderKAMTemplate(
   setIsAgentSpeaking: (speaking: boolean) => void,
   agentManagerRef: React.MutableRefObject<any>,
   audioEnabled: boolean,
-  setAudioEnabled: (enabled: boolean) => void
+  setAudioEnabled: (enabled: boolean) => void,
+  isRecording: boolean,
+  toggleSpeechRecognition: () => void,
+  speechSupported: boolean
 ) {
   return (
     <div className="min-h-screen bg-did-black text-white relative">
@@ -198,13 +201,27 @@ function renderKAMTemplate(
                       type="text"
                       value={chatInput}
                       onChange={(e) => setChatInput(e.target.value)}
-                      placeholder="Nachricht eingeben..."
+                      placeholder={isRecording ? "Sprechen Sie..." : "Nachricht eingeben..."}
                       className="flex-1 bg-gray-800 text-white border border-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:border-did-orange"
                       data-testid="input-chat"
+                      disabled={isRecording}
                     />
+                    
+                    {/* Microphone Button */}
+                    {speechSupported && (
+                      <Button
+                        type="button"
+                        onClick={toggleSpeechRecognition}
+                        className={`${isRecording ? 'bg-red-600 hover:bg-red-700 animate-pulse' : 'bg-gray-700 hover:bg-gray-600'} text-white px-4 transition-all duration-200`}
+                        data-testid="button-microphone"
+                      >
+                        {isRecording ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+                      </Button>
+                    )}
+                    
                     <Button
                       type="submit"
-                      disabled={!chatInput.trim() || !agentManagerRef.current}
+                      disabled={!chatInput.trim() || !agentManagerRef.current || isRecording}
                       className="bg-did-orange hover:bg-did-orange/90 text-white px-6 disabled:opacity-50"
                       data-testid="button-send-chat"
                     >
@@ -309,6 +326,11 @@ export default function DynamicLanding() {
   const lastMessageIdRef = useRef<string | null>(null);
   const [audioEnabled, setAudioEnabled] = useState(false);
   const streamVideoRef = useRef<HTMLVideoElement | null>(null);
+  
+  // Speech Recognition State
+  const [isRecording, setIsRecording] = useState(false);
+  const recognitionRef = useRef<any>(null);
+  const [speechSupported, setSpeechSupported] = useState(false);
 
   const { data: landingPage, isLoading, error } = useQuery<LandingPage>({
     queryKey: ['/api/landing-pages', slug],
@@ -694,6 +716,93 @@ export default function DynamicLanding() {
     };
   }, [landingPage, agentManagerRef]);
 
+  // Speech Recognition initialization
+  useEffect(() => {
+    // Check browser support for Web Speech API
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    
+    if (SpeechRecognition) {
+      setSpeechSupported(true);
+      const recognition = new SpeechRecognition();
+      
+      recognition.continuous = false; // Stop after each phrase
+      recognition.interimResults = true; // Show real-time results
+      recognition.lang = 'de-DE'; // German language
+      
+      recognition.onstart = () => {
+        console.log('Speech recognition started');
+        setIsRecording(true);
+      };
+      
+      recognition.onresult = (event: any) => {
+        const transcript = event.results[event.results.length - 1][0].transcript;
+        console.log('Speech result:', transcript);
+        
+        // If it's a final result, send to agent
+        if (event.results[event.results.length - 1].isFinal) {
+          console.log('Final transcript:', transcript);
+          
+          // Enable audio on first speech send if not already enabled
+          if (!audioEnabled) {
+            const videoEl = document.getElementById('did-stream-video') as HTMLVideoElement;
+            if (videoEl) {
+              videoEl.muted = false;
+              videoEl.play().catch(err => console.log('Play failed:', err));
+              setAudioEnabled(true);
+              console.log('Audio enabled via speech input');
+            }
+          }
+          
+          // Add user message and send to agent
+          setChatMessages(prev => [...prev, { role: 'user', text: transcript }]);
+          if (agentManagerRef.current) {
+            setIsAgentSpeaking(true);
+            agentManagerRef.current.chat(transcript);
+          }
+          
+          setIsRecording(false);
+        } else {
+          // Update input field with interim result
+          setChatInput(transcript);
+        }
+      };
+      
+      recognition.onerror = (event: any) => {
+        console.error('Speech recognition error:', event.error);
+        setIsRecording(false);
+      };
+      
+      recognition.onend = () => {
+        console.log('Speech recognition ended');
+        setIsRecording(false);
+      };
+      
+      recognitionRef.current = recognition;
+    } else {
+      console.warn('Speech recognition not supported in this browser');
+      setSpeechSupported(false);
+    }
+    
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.abort();
+      }
+    };
+  }, [audioEnabled, agentManagerRef]);
+  
+  // Speech recognition start/stop function
+  const toggleSpeechRecognition = () => {
+    if (!recognitionRef.current) return;
+    
+    if (isRecording) {
+      recognitionRef.current.stop();
+      setIsRecording(false);
+    } else {
+      recognitionRef.current.start();
+      setIsRecording(true);
+    }
+  };
+
   // Old useEffect for non-KAM templates (customer template)
   useEffect(() => {
     if (!landingPage?.embedCode) return;
@@ -987,7 +1096,10 @@ export default function DynamicLanding() {
       setIsAgentSpeaking,
       agentManagerRef,
       audioEnabled,
-      setAudioEnabled
+      setAudioEnabled,
+      isRecording,
+      toggleSpeechRecognition,
+      speechSupported
     );
   }
 
