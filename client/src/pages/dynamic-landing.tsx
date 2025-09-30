@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { type LandingPage } from '@shared/schema';
 import { X } from 'lucide-react';
-import { createAgentManager } from '@d-id/client-sdk';
+import * as sdk from '@d-id/client-sdk';
 import simpleshowLogo from '@assets/logo_simpleshow_D-ID_V2_1758761504859.png';
 import aiAvatarBg from '@assets/lukasdertester_hnliches_Bild._Es_geht_um_AI_Avatare_--ar_21_-_039b4986-77e9-421a-bc33-342a9acecc2b_0_1758849640090.png';
 import didLogo from '@assets/D-iD Logo_1759018172354.png';
@@ -454,26 +454,29 @@ export default function DynamicLanding() {
       streamWarmup: true
     };
     
-    // Initialize Agent Manager
-    try {
-      agentManagerRef.current = (createAgentManager as any)(agentId, {
-        mode: 'webrtc',
-        auth: { type: 'key', clientKey },
-        callbacks,
-        streamOptions
-      });
-      
-      console.log('Agent Manager created, connecting...');
-      
-      // Connect to agent
-      agentManagerRef.current.connect().then(() => {
+    // Initialize Agent Manager (async)
+    const initializeAgent = async () => {
+      try {
+        console.log('Creating Agent Manager with ID:', agentId);
+        
+        agentManagerRef.current = await sdk.createAgentManager(agentId, {
+          mode: 'webrtc' as any,
+          auth: { type: 'key', clientKey },
+          callbacks,
+          streamOptions
+        });
+        
+        console.log('Agent Manager created, connecting...');
+        
+        // Connect to agent
+        await agentManagerRef.current.connect();
         console.log('Agent connected successfully');
-      }).catch((err: Error) => {
-        console.error('Agent connection failed:', err);
-      });
-    } catch (error) {
-      console.error('Failed to create Agent Manager:', error);
-    }
+      } catch (error) {
+        console.error('Failed to create/connect Agent Manager:', error);
+      }
+    };
+    
+    initializeAgent();
     
     // Load YouCanBookMe embed code for KAM template
     const ycbContainer = document.getElementById('ycb-booking-container');
