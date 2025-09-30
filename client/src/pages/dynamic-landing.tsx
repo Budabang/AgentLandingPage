@@ -40,26 +40,27 @@ function renderKAMTemplate(
       {/* Main Video Container - Full Width */}
       <div className={`flex-1 relative ${isChatOpen ? 'mr-96' : ''} transition-all duration-300`}>
         {/* D-ID Agent Video */}
-        <div className="relative h-screen">
-          <video 
-            id="did-stream-video"
-            autoPlay
-            muted
-            playsInline
-            className="absolute inset-0 w-full h-full object-cover"
-            style={{ zIndex: 1 }}
-            data-testid="agent-video"
-          />
-          <video 
-            id="did-idle-video"
-            autoPlay
-            muted
-            loop
-            playsInline
-            className="absolute inset-0 w-full h-full object-cover"
-            style={{ zIndex: 2 }}
-            data-testid="agent-idle-video"
-          />
+        <div className="relative h-screen flex items-center justify-center">
+          <div className="relative w-full max-w-4xl aspect-video">
+            <video 
+              id="did-stream-video"
+              autoPlay
+              muted
+              playsInline
+              className="absolute inset-0 w-full h-full object-contain"
+              style={{ zIndex: 1 }}
+              data-testid="agent-video"
+            />
+            <video 
+              id="did-idle-video"
+              autoPlay
+              muted
+              loop
+              playsInline
+              className="absolute inset-0 w-full h-full object-contain"
+              style={{ zIndex: 2 }}
+              data-testid="agent-idle-video"
+            />
           
           {/* Audio Enable Overlay */}
           {!audioEnabled && (
@@ -157,6 +158,7 @@ function renderKAMTemplate(
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
               </svg>
             </button>
+          </div>
           </div>
         </div>
       </div>
