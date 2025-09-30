@@ -814,15 +814,8 @@ export default function DynamicLanding() {
       // Add custom CSS for agent styling and control
       const customStyles = document.createElement('style');
       customStyles.innerHTML = `
-        /* Initially hide the D-ID agent */
+        /* D-ID agent always visible in sidebar position */
         [data-name="did-agent"] {
-          display: none !important;
-          opacity: 0 !important;
-          visibility: hidden !important;
-        }
-        
-        /* When activated, show agent in sidebar position */
-        [data-name="did-agent"].agent-activated {
           display: block !important;
           opacity: 1 !important;
           visibility: visible !important;
@@ -835,27 +828,14 @@ export default function DynamicLanding() {
           max-height: 600px !important;
           border-radius: 12px !important;
           box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2) !important;
-          animation: slideIn 0.3s ease-out !important;
-        }
-        
-        /* Slide in animation */
-        @keyframes slideIn {
-          from {
-            transform: translateX(100%) translateY(100%);
-            opacity: 0;
-          }
-          to {
-            transform: translateX(0) translateY(0);
-            opacity: 1;
-          }
         }
         
         /* Override D-ID widget logo with simpleshow logo */
-        [data-name="did-agent"].agent-activated .agent-header .logo,
-        [data-name="did-agent"].agent-activated .branding,
-        [data-name="did-agent"].agent-activated .powered-by,
-        [data-name="did-agent"].agent-activated [class*="logo"],
-        [data-name="did-agent"].agent-activated [class*="branding"] {
+        [data-name="did-agent"] .agent-header .logo,
+        [data-name="did-agent"] .branding,
+        [data-name="did-agent"] .powered-by,
+        [data-name="did-agent"] [class*="logo"],
+        [data-name="did-agent"] [class*="branding"] {
           background-image: url('${simpleshowLogo}') !important;
           background-size: contain !important;
           background-repeat: no-repeat !important;
@@ -868,15 +848,15 @@ export default function DynamicLanding() {
         }
         
         /* Hide D-ID text completely */
-        [data-name="did-agent"].agent-activated .agent-header .logo span,
-        [data-name="did-agent"].agent-activated .branding span,
-        [data-name="did-agent"].agent-activated .powered-by span {
+        [data-name="did-agent"] .agent-header .logo span,
+        [data-name="did-agent"] .branding span,
+        [data-name="did-agent"] .powered-by span {
           display: none !important;
           visibility: hidden !important;
         }
         
-        /* Style iframe in activated agent */
-        [data-name="did-agent"].agent-activated iframe[src*="agent.d-id.com"] {
+        /* Style iframe in agent */
+        [data-name="did-agent"] iframe[src*="agent.d-id.com"] {
           border-radius: 12px !important;
           width: 100% !important;
           height: 100% !important;
@@ -884,7 +864,7 @@ export default function DynamicLanding() {
         
         /* Mobile responsive */
         @media (max-width: 768px) {
-          [data-name="did-agent"].agent-activated {
+          [data-name="did-agent"] {
             right: 10px !important;
             bottom: 10px !important;
             width: calc(100vw - 20px) !important;
