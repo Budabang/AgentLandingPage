@@ -23,7 +23,9 @@ function renderKAMTemplate(
   setChatInput: (input: string) => void,
   isAgentSpeaking: boolean,
   setIsAgentSpeaking: (speaking: boolean) => void,
-  agentManagerRef: React.MutableRefObject<any>
+  agentManagerRef: React.MutableRefObject<any>,
+  audioEnabled: boolean,
+  setAudioEnabled: (enabled: boolean) => void
 ) {
   return (
     <div className="min-h-screen bg-did-black text-white relative">
@@ -77,8 +79,8 @@ function renderKAMTemplate(
                 autoPlay
                 muted
                 playsInline
-                className="w-full h-full object-cover"
-                style={{ opacity: 0 }}
+                className="absolute inset-0 w-full h-full object-cover"
+                style={{ zIndex: 1 }}
                 data-testid="agent-video"
               />
               <video 
@@ -88,15 +90,39 @@ function renderKAMTemplate(
                 loop
                 playsInline
                 className="absolute inset-0 w-full h-full object-cover"
+                style={{ zIndex: 2 }}
                 data-testid="agent-idle-video"
               />
               <div 
                 id="did-connection-status"
                 className="absolute top-4 right-4 px-4 py-2 rounded-full bg-black/50 backdrop-blur-sm text-sm font-medium text-white"
+                style={{ zIndex: 10 }}
                 data-testid="connection-status"
               >
                 Verbinde...
               </div>
+              
+              {/* Audio Enable Overlay */}
+              {!audioEnabled && (
+                <button
+                  onClick={() => {
+                    const videoEl = document.getElementById('did-stream-video') as HTMLVideoElement;
+                    if (videoEl) {
+                      videoEl.muted = false;
+                      videoEl.play().catch(e => console.log('Play failed:', e));
+                      setAudioEnabled(true);
+                      console.log('Audio enabled by user interaction');
+                    }
+                  }}
+                  className="absolute inset-0 w-full h-full bg-black/30 hover:bg-black/40 flex items-center justify-center transition-all duration-200 cursor-pointer"
+                  style={{ zIndex: 9 }}
+                  data-testid="button-enable-audio"
+                >
+                  <div className="bg-did-orange text-white px-8 py-4 rounded-xl font-semibold text-lg shadow-2xl">
+                    🔊 Klicken für Audio
+                  </div>
+                </button>
+              )}
             </div>
             
             {/* Chat Interface */}
@@ -149,6 +175,17 @@ function renderKAMTemplate(
                     onSubmit={(e) => {
                       e.preventDefault();
                       if (chatInput.trim() && agentManagerRef.current) {
+                        // Enable audio on first chat send if not already enabled
+                        if (!audioEnabled) {
+                          const videoEl = document.getElementById('did-stream-video') as HTMLVideoElement;
+                          if (videoEl) {
+                            videoEl.muted = false;
+                            videoEl.play().catch(err => console.log('Play failed:', err));
+                            setAudioEnabled(true);
+                            console.log('Audio enabled via chat send');
+                          }
+                        }
+                        
                         setChatMessages(prev => [...prev, { role: 'user', text: chatInput }]);
                         setIsAgentSpeaking(true);
                         agentManagerRef.current.chat(chatInput);
@@ -270,6 +307,8 @@ export default function DynamicLanding() {
   const [chatInput, setChatInput] = useState('');
   const [isAgentSpeaking, setIsAgentSpeaking] = useState(false);
   const lastMessageIdRef = useRef<string | null>(null);
+  const [audioEnabled, setAudioEnabled] = useState(false);
+  const streamVideoRef = useRef<HTMLVideoElement | null>(null);
 
   const { data: landingPage, isLoading, error } = useQuery<LandingPage>({
     queryKey: ['/api/landing-pages', slug],
@@ -519,20 +558,30 @@ export default function DynamicLanding() {
       onVideoStateChange(state: string) {
         console.log('Video State:', state);
         
-        if (state === 'START') {
-          // Show stream video, hide idle video
-          streamVideoElement.style.opacity = '1';
-          idleVideoElement.style.opacity = '0';
-        } else {
-          // Show idle video, hide stream video
-          streamVideoElement.style.opacity = '0';
-          idleVideoElement.style.opacity = '1';
+        // Don't hide videos - keep both visible and let the stream naturally overlay the idle
+        // The stream video will show content when the agent speaks
+        if (state === 'START' || state === 'start' || state === 'playing') {
+          // Agent is speaking - ensure stream video is on top
+          streamVideoElement.style.zIndex = '2';
+          idleVideoElement.style.zIndex = '1';
+          console.log('Agent speaking - stream video on top');
+        } else if (state === 'STOP' || state === 'stop' || state === 'idle') {
+          // Agent stopped - show idle video on top
+          streamVideoElement.style.zIndex = '1';
+          idleVideoElement.style.zIndex = '2';
+          console.log('Agent idle - idle video on top');
         }
       },
       
       // New messages callback
       onNewMessage(messages: any[], type: string) {
-        console.log('New Message:', messages, type);
+        console.log('New Message - Type:', type, 'Messages:', messages);
+        
+        // Only process 'final' or 'complete' messages, ignore partial/streaming updates
+        if (type !== 'final' && type !== 'complete' && type !== 'answer') {
+          console.log('Skipping non-final message type:', type);
+          return;
+        }
         
         if (messages && messages.length > 0) {
           const latestMessage = messages[messages.length - 1];
@@ -543,6 +592,7 @@ export default function DynamicLanding() {
             
             // Skip if we already processed this message
             if (lastMessageIdRef.current === messageId) {
+              console.log('Skipping duplicate message:', messageId);
               return;
             }
             
@@ -562,6 +612,7 @@ export default function DynamicLanding() {
             }
             
             if (messageText.trim()) {
+              console.log('Adding agent message:', messageText);
               setChatMessages(prev => [...prev, { role: 'agent', text: messageText }]);
             }
           }
@@ -934,7 +985,9 @@ export default function DynamicLanding() {
       setChatInput,
       isAgentSpeaking,
       setIsAgentSpeaking,
-      agentManagerRef
+      agentManagerRef,
+      audioEnabled,
+      setAudioEnabled
     );
   }
 
