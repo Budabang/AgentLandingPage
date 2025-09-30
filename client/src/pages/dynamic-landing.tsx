@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useParams } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { type LandingPage } from '@shared/schema';
 import { X } from 'lucide-react';
+import { createAgentManager } from '@d-id/client-sdk';
 import simpleshowLogo from '@assets/logo_simpleshow_D-ID_V2_1758761504859.png';
 import aiAvatarBg from '@assets/lukasdertester_hnliches_Bild._Es_geht_um_AI_Avatare_--ar_21_-_039b4986-77e9-421a-bc33-342a9acecc2b_0_1758849640090.png';
 import didLogo from '@assets/D-iD Logo_1759018172354.png';
@@ -53,17 +54,43 @@ function renderKAMTemplate(
         
         {/* Hero Section */}
         <section className="text-center mb-16">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-8 leading-tight">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-12 leading-tight">
             Hier erleben Sie <span className="text-did-orange">Amber</span>, unseren D-ID AI Agenten, im praktischen Einsatz.
           </h1>
           
-          {/* Amber Avatar between title and text */}
-          <div className="flex justify-center mb-8">
-            <img 
-              src={agentThumbnail} 
-              alt="Amber - D-ID AI Agent" 
-              className="w-32 h-32 rounded-full object-cover border-4 border-did-orange shadow-2xl"
-            />
+          {/* D-ID Agent SDK Video Container */}
+          <div className="max-w-3xl mx-auto mb-12">
+            <div 
+              id="did-agent-video-wrapper"
+              className="relative rounded-2xl overflow-hidden shadow-2xl bg-gray-900"
+              style={{ aspectRatio: '16/9' }}
+            >
+              <video 
+                id="did-stream-video"
+                autoPlay
+                muted
+                playsInline
+                className="w-full h-full object-cover"
+                style={{ opacity: 0 }}
+                data-testid="agent-video"
+              />
+              <video 
+                id="did-idle-video"
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="absolute inset-0 w-full h-full object-cover"
+                data-testid="agent-idle-video"
+              />
+              <div 
+                id="did-connection-status"
+                className="absolute top-4 right-4 px-4 py-2 rounded-full bg-black/50 backdrop-blur-sm text-sm font-medium text-white"
+                data-testid="connection-status"
+              >
+                Verbinde...
+              </div>
+            </div>
           </div>
           
           <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed mb-4">
@@ -152,6 +179,7 @@ function renderKAMTemplate(
 export default function DynamicLanding() {
   const { slug } = useParams<{ slug: string }>();
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+  const agentManagerRef = useRef<any>(null);
 
   const { data: landingPage, isLoading, error } = useQuery<LandingPage>({
     queryKey: ['/api/landing-pages', slug],
@@ -325,8 +353,169 @@ export default function DynamicLanding() {
 
   useEffect(() => {
     if (!landingPage?.embedCode) return;
+    if (landingPage.templateType !== 'kam') return; // Only for KAM templates
     
-    // Parse and inject the embed code
+    // Parse embed code to extract agentId and clientKey
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = landingPage.embedCode;
+    const scriptElement = tempDiv.querySelector('script');
+    
+    if (!scriptElement) return;
+    
+    const agentId = scriptElement.getAttribute('data-agent-id') || '';
+    const clientKey = scriptElement.getAttribute('data-client-key') || '';
+    
+    if (!agentId || !clientKey) {
+      console.error('Missing agentId or clientKey in embed code');
+      return;
+    }
+    
+    console.log('Initializing D-ID Agent SDK...');
+    
+    // Get video elements
+    const streamVideoElement = document.getElementById('did-stream-video') as HTMLVideoElement;
+    const idleVideoElement = document.getElementById('did-idle-video') as HTMLVideoElement;
+    const connectionStatus = document.getElementById('did-connection-status');
+    const videoWrapper = document.getElementById('did-agent-video-wrapper');
+    
+    if (!streamVideoElement || !idleVideoElement) {
+      console.error('Video elements not found');
+      return;
+    }
+    
+    // Define SDK callbacks
+    const callbacks = {
+      // Link the HTML Video element with the WebRTC Stream Object
+      onSrcObjectReady(value: MediaStream) {
+        console.log('SrcObject Ready');
+        streamVideoElement.srcObject = value;
+        streamVideoElement.muted = false; // Enable sound after user interaction
+        return value;
+      },
+      
+      // Connection States callback method
+      onConnectionStateChange(state: string) {
+        console.log('Connection State:', state);
+        
+        if (connectionStatus) {
+          if (state === 'connecting') {
+            connectionStatus.textContent = 'Verbinde...';
+            connectionStatus.className = 'absolute top-4 right-4 px-4 py-2 rounded-full bg-yellow-500/80 backdrop-blur-sm text-sm font-medium text-white';
+          } else if (state === 'connected') {
+            connectionStatus.textContent = 'Verbunden';
+            connectionStatus.className = 'absolute top-4 right-4 px-4 py-2 rounded-full bg-green-500/80 backdrop-blur-sm text-sm font-medium text-white';
+            
+            // Set idle video if available from agent manager
+            const agent = agentManagerRef.current?.agent;
+            if (agent?.presenter?.idle_video) {
+              idleVideoElement.src = agent.presenter.idle_video;
+              idleVideoElement.play().catch(e => console.log('Idle video play failed:', e));
+            }
+          } else if (state === 'disconnected' || state === 'closed') {
+            connectionStatus.textContent = 'Getrennt';
+            connectionStatus.className = 'absolute top-4 right-4 px-4 py-2 rounded-full bg-red-500/80 backdrop-blur-sm text-sm font-medium text-white';
+          }
+        }
+      },
+      
+      // Video State callback method
+      onVideoStateChange(state: string) {
+        console.log('Video State:', state);
+        
+        if (state === 'START') {
+          // Show stream video, hide idle video
+          streamVideoElement.style.opacity = '1';
+          idleVideoElement.style.opacity = '0';
+        } else {
+          // Show idle video, hide stream video
+          streamVideoElement.style.opacity = '0';
+          idleVideoElement.style.opacity = '1';
+        }
+      },
+      
+      // New messages callback
+      onNewMessage(messages: any[], type: string) {
+        console.log('New Message:', messages, type);
+      },
+      
+      // Error handling
+      onError(error: Error, errorData?: any) {
+        console.error('Agent Error:', error, errorData);
+        if (connectionStatus) {
+          connectionStatus.textContent = 'Fehler';
+          connectionStatus.className = 'absolute top-4 right-4 px-4 py-2 rounded-full bg-red-500/80 backdrop-blur-sm text-sm font-medium text-white';
+        }
+      }
+    };
+    
+    // Define stream options
+    const streamOptions = {
+      compatibilityMode: 'on' as const,
+      streamWarmup: true
+    };
+    
+    // Initialize Agent Manager
+    try {
+      agentManagerRef.current = (createAgentManager as any)(agentId, {
+        mode: 'webrtc',
+        auth: { type: 'key', clientKey },
+        callbacks,
+        streamOptions
+      });
+      
+      console.log('Agent Manager created, connecting...');
+      
+      // Connect to agent
+      agentManagerRef.current.connect().then(() => {
+        console.log('Agent connected successfully');
+      }).catch((err: Error) => {
+        console.error('Agent connection failed:', err);
+      });
+    } catch (error) {
+      console.error('Failed to create Agent Manager:', error);
+    }
+    
+    // Load YouCanBookMe embed code for KAM template
+    const ycbContainer = document.getElementById('ycb-booking-container');
+    if (ycbContainer) {
+      // Create and insert the script element directly
+      const ycbScript = document.createElement('script');
+      ycbScript.src = 'https://embed.ycb.me';
+      ycbScript.async = true;
+      ycbScript.setAttribute('data-domain', 'svengabbertmysimpleshow');
+      ycbScript.setAttribute('data-displaymode', 'auto');
+      ycbContainer.appendChild(ycbScript);
+      
+      console.log('YouCanBookMe embed code inserted into container');
+    }
+    
+    // Cleanup function
+    return () => {
+      console.log('Cleaning up Agent Manager...');
+      
+      if (agentManagerRef.current) {
+        try {
+          agentManagerRef.current.disconnect();
+        } catch (error) {
+          console.error('Error disconnecting agent:', error);
+        }
+        agentManagerRef.current = null;
+      }
+      
+      // Cleanup YouCanBookMe embed
+      const ycbContainer = document.getElementById('ycb-booking-container');
+      if (ycbContainer) {
+        ycbContainer.innerHTML = '';
+      }
+    };
+  }, [landingPage, agentManagerRef]);
+
+  // Old useEffect for non-KAM templates (customer template)
+  useEffect(() => {
+    if (!landingPage?.embedCode) return;
+    if (landingPage.templateType === 'kam') return; // Skip for KAM templates
+    
+    // Parse and inject the embed code for customer templates
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = landingPage.embedCode;
     const scriptElement = tempDiv.querySelector('script');
