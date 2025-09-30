@@ -269,6 +269,7 @@ export default function DynamicLanding() {
   const [chatMessages, setChatMessages] = useState<Array<{role: 'user' | 'agent', text: string}>>([]);
   const [chatInput, setChatInput] = useState('');
   const [isAgentSpeaking, setIsAgentSpeaking] = useState(false);
+  const lastMessageIdRef = useRef<string | null>(null);
 
   const { data: landingPage, isLoading, error } = useQuery<LandingPage>({
     queryKey: ['/api/landing-pages', slug],
@@ -478,7 +479,14 @@ export default function DynamicLanding() {
       onSrcObjectReady(value: MediaStream) {
         console.log('SrcObject Ready');
         streamVideoElement.srcObject = value;
-        streamVideoElement.muted = false; // Enable sound after user interaction
+        
+        // Unmute after a short delay to ensure the stream is ready
+        setTimeout(() => {
+          streamVideoElement.muted = false;
+          streamVideoElement.play().catch(e => console.log('Stream video play failed:', e));
+          console.log('Stream video unmuted and playing');
+        }, 100);
+        
         return value;
       },
       
@@ -526,12 +534,21 @@ export default function DynamicLanding() {
       onNewMessage(messages: any[], type: string) {
         console.log('New Message:', messages, type);
         
-        // Extract the latest agent message
-        setIsAgentSpeaking(false);
-        
         if (messages && messages.length > 0) {
           const latestMessage = messages[messages.length - 1];
+          
+          // Only process assistant messages and deduplicate by message ID
           if (latestMessage.role === 'assistant' && latestMessage.content) {
+            const messageId = latestMessage.id || JSON.stringify(latestMessage.content);
+            
+            // Skip if we already processed this message
+            if (lastMessageIdRef.current === messageId) {
+              return;
+            }
+            
+            lastMessageIdRef.current = messageId;
+            setIsAgentSpeaking(false);
+            
             // D-ID content is an array of objects like { type: 'output_text', text: '...' }
             let messageText = '';
             
