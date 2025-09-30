@@ -16,7 +16,14 @@ function renderKAMTemplate(
   landingPage: LandingPage, 
   isVideoPlaying: boolean, 
   setIsVideoPlaying: (playing: boolean) => void,
-  activateAgent: () => void
+  activateAgent: () => void,
+  chatMessages: Array<{role: 'user' | 'agent', text: string}>,
+  setChatMessages: (messages: Array<{role: 'user' | 'agent', text: string}> | ((prev: Array<{role: 'user' | 'agent', text: string}>) => Array<{role: 'user' | 'agent', text: string}>)) => void,
+  chatInput: string,
+  setChatInput: (input: string) => void,
+  isAgentSpeaking: boolean,
+  setIsAgentSpeaking: (speaking: boolean) => void,
+  agentManagerRef: React.MutableRefObject<any>
 ) {
   return (
     <div className="min-h-screen bg-did-black text-white relative">
@@ -89,6 +96,85 @@ function renderKAMTemplate(
                 data-testid="connection-status"
               >
                 Verbinde...
+              </div>
+            </div>
+            
+            {/* Chat Interface */}
+            <div className="mt-8 max-w-2xl mx-auto">
+              <div className="bg-gray-900/50 border border-gray-800 rounded-xl overflow-hidden">
+                {/* Chat Messages */}
+                <div 
+                  className="h-64 overflow-y-auto p-4 space-y-3"
+                  data-testid="chat-messages"
+                >
+                  {chatMessages.length === 0 ? (
+                    <div className="text-center text-gray-500 py-8">
+                      <p>Stellen Sie Amber eine Frage...</p>
+                    </div>
+                  ) : (
+                    chatMessages.map((msg, idx) => (
+                      <div 
+                        key={idx}
+                        className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                      >
+                        <div 
+                          className={`max-w-[80%] px-4 py-2 rounded-lg ${
+                            msg.role === 'user' 
+                              ? 'bg-did-orange text-white' 
+                              : 'bg-gray-800 text-gray-100'
+                          }`}
+                          data-testid={`chat-message-${msg.role}-${idx}`}
+                        >
+                          {msg.text}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                  {isAgentSpeaking && (
+                    <div className="flex justify-start">
+                      <div className="bg-gray-800 text-gray-100 px-4 py-2 rounded-lg">
+                        <div className="flex space-x-1">
+                          <div className="w-2 h-2 bg-did-orange rounded-full animate-bounce" style={{animationDelay: '0ms'}}></div>
+                          <div className="w-2 h-2 bg-did-orange rounded-full animate-bounce" style={{animationDelay: '150ms'}}></div>
+                          <div className="w-2 h-2 bg-did-orange rounded-full animate-bounce" style={{animationDelay: '300ms'}}></div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                
+                {/* Chat Input */}
+                <div className="border-t border-gray-800 p-4">
+                  <form 
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (chatInput.trim() && agentManagerRef.current) {
+                        setChatMessages(prev => [...prev, { role: 'user', text: chatInput }]);
+                        setIsAgentSpeaking(true);
+                        agentManagerRef.current.chat(chatInput);
+                        setChatInput('');
+                      }
+                    }}
+                    className="flex gap-2"
+                  >
+                    <input
+                      type="text"
+                      value={chatInput}
+                      onChange={(e) => setChatInput(e.target.value)}
+                      placeholder="Nachricht eingeben..."
+                      className="flex-1 bg-gray-800 text-white border border-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:border-did-orange"
+                      data-testid="input-chat"
+                    />
+                    <Button
+                      type="submit"
+                      disabled={!chatInput.trim() || !agentManagerRef.current}
+                      className="bg-did-orange hover:bg-did-orange/90 text-white px-6 disabled:opacity-50"
+                      data-testid="button-send-chat"
+                    >
+                      Senden
+                    </Button>
+                  </form>
+                </div>
               </div>
             </div>
           </div>
@@ -180,6 +266,9 @@ export default function DynamicLanding() {
   const { slug } = useParams<{ slug: string }>();
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const agentManagerRef = useRef<any>(null);
+  const [chatMessages, setChatMessages] = useState<Array<{role: 'user' | 'agent', text: string}>>([]);
+  const [chatInput, setChatInput] = useState('');
+  const [isAgentSpeaking, setIsAgentSpeaking] = useState(false);
 
   const { data: landingPage, isLoading, error } = useQuery<LandingPage>({
     queryKey: ['/api/landing-pages', slug],
@@ -436,6 +525,30 @@ export default function DynamicLanding() {
       // New messages callback
       onNewMessage(messages: any[], type: string) {
         console.log('New Message:', messages, type);
+        
+        // Extract the latest agent message
+        setIsAgentSpeaking(false);
+        
+        if (messages && messages.length > 0) {
+          const latestMessage = messages[messages.length - 1];
+          if (latestMessage.role === 'assistant' && latestMessage.content) {
+            // D-ID content is an array of objects like { type: 'output_text', text: '...' }
+            let messageText = '';
+            
+            if (Array.isArray(latestMessage.content)) {
+              messageText = latestMessage.content
+                .filter((item: any) => item.type === 'output_text' && item.text)
+                .map((item: any) => item.text)
+                .join(' ');
+            } else if (typeof latestMessage.content === 'string') {
+              messageText = latestMessage.content;
+            }
+            
+            if (messageText.trim()) {
+              setChatMessages(prev => [...prev, { role: 'agent', text: messageText }]);
+            }
+          }
+        }
       },
       
       // Error handling
@@ -793,7 +906,19 @@ export default function DynamicLanding() {
 
   // Render KAM template if templateType is 'kam'
   if (landingPage.templateType === 'kam') {
-    return renderKAMTemplate(landingPage, isVideoPlaying, setIsVideoPlaying, activateAgent);
+    return renderKAMTemplate(
+      landingPage, 
+      isVideoPlaying, 
+      setIsVideoPlaying, 
+      activateAgent,
+      chatMessages,
+      setChatMessages,
+      chatInput,
+      setChatInput,
+      isAgentSpeaking,
+      setIsAgentSpeaking,
+      agentManagerRef
+    );
   }
 
   // Default customer template with D-ID styling
