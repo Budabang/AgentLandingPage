@@ -758,10 +758,16 @@ export default function DynamicLanding() {
       newScript.type = scriptElement.type || 'module';
       newScript.src = scriptElement.src || '';
       
-      // Copy all data attributes - keep original names for compatibility
+      // Copy all data attributes - but force sidebar mode for customer template
       Array.from(scriptElement.attributes).forEach(attr => {
         if (attr.name.startsWith('data-')) {
-          newScript.setAttribute(attr.name, attr.value);
+          // Override mode to 'float' (sidebar) instead of 'fabio' (fullscreen)
+          if (attr.name === 'data-mode' && attr.value === 'fabio') {
+            newScript.setAttribute(attr.name, 'float');
+            console.log('Overriding D-ID agent mode from fabio (fullscreen) to float (sidebar)');
+          } else {
+            newScript.setAttribute(attr.name, attr.value);
+          }
         }
       });
       
@@ -770,7 +776,7 @@ export default function DynamicLanding() {
       // Add custom CSS for agent styling and control
       const customStyles = document.createElement('style');
       customStyles.innerHTML = `
-        /* D-ID agent always visible in sidebar position */
+        /* D-ID agent visible in sidebar position - only target outer container */
         [data-name="did-agent"] {
           display: block !important;
           opacity: 1 !important;
@@ -778,12 +784,16 @@ export default function DynamicLanding() {
           position: fixed !important;
           right: 20px !important;
           bottom: 20px !important;
+          left: auto !important;
+          top: auto !important;
           z-index: 9999 !important;
           width: 400px !important;
           max-width: 90vw !important;
+          height: auto !important;
           max-height: 600px !important;
           border-radius: 12px !important;
           box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2) !important;
+          transform: none !important;
         }
         
         /* Override D-ID widget logo with simpleshow logo */
