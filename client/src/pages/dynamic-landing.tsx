@@ -758,18 +758,29 @@ export default function DynamicLanding() {
       newScript.type = scriptElement.type || 'module';
       newScript.src = scriptElement.src || '';
       
-      // Copy all data attributes - but force sidebar mode for customer template
+      // Copy all data attributes - but force fixed sidebar positioning for customer template
       Array.from(scriptElement.attributes).forEach(attr => {
         if (attr.name.startsWith('data-')) {
-          // Override mode to 'float' (sidebar) instead of 'fabio' (fullscreen)
-          if (attr.name === 'data-mode' && attr.value === 'fabio') {
-            newScript.setAttribute(attr.name, 'float');
-            console.log('Overriding D-ID agent mode from fabio (fullscreen) to float (sidebar)');
-          } else {
+          // Override position from 'right' to 'fixed' to enable proper sidebar positioning
+          if (attr.name === 'data-position' && attr.value === 'right') {
+            newScript.setAttribute('data-position', 'fixed');
+            newScript.setAttribute('data-bottom', '20px');
+            newScript.setAttribute('data-right', '20px');
+            console.log('Setting D-ID agent to fixed sidebar position (bottom-right)');
+          } else if (attr.name !== 'data-bottom' && attr.name !== 'data-right') {
+            // Don't duplicate bottom/right if we already set them
             newScript.setAttribute(attr.name, attr.value);
           }
         }
       });
+      
+      // Ensure positioning attributes are set even if data-position wasn't in original embed
+      if (!newScript.getAttribute('data-position')) {
+        newScript.setAttribute('data-position', 'fixed');
+        newScript.setAttribute('data-bottom', '20px');
+        newScript.setAttribute('data-right', '20px');
+        console.log('Adding fixed sidebar positioning to D-ID agent');
+      }
       
       document.head.appendChild(newScript);
       
